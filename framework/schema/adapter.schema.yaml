@@ -1,0 +1,43 @@
+# 业务内容包 manifest schema（adapter.yaml）
+# 这是接入方唯一需要编写和维护的文件。字段说明见 framework/docs/03-内容契约.md
+
+# ---------- 顶层 ----------
+schema_version: "1.0"          # 本 schema 版本
+
+adapter:
+  name: ""                     # 业务系统名（英文，目录同名）
+  version: "1.0.0"
+  framework_version: ">=1.0"   # 兼容的框架版本范围
+  description: ""              # 一句话说明
+
+# ---------- 资产路径（相对内容包根目录） ----------
+assets:
+  glossary_dir: glossary/            # 术语集目录
+  templates_dir: templates/          # 场景模板目录
+  interface_catalog_dir: interface-catalog/  # 接口目录（可选）
+  prompts_dir: prompts/              # 步骤提示词（可选，缺省用核心默认）
+  docs_dir: docs/                    # 经验文档（可选）
+  extensions_dir: extensions/        # 自定义扩展实现（可选）
+
+# ---------- 模块清单（核心按清单加载，不扫描目录） ----------
+glossary:
+  modules: []                  # 例：["users", "departments", "roles"]
+
+# ---------- 规则/配置文件（相对路径） ----------
+rules:
+  inference_rules: inference-rules.yaml   # 接口→模板推理规则
+  expected_status: expected-status.yaml   # 预期状态码
+  auth_config: auth-config.yaml           # 鉴权/类名/账号
+  env_config: env-config.yaml             # 环境/解释器/依赖
+  quality_gates: quality-gates.yaml       # 门禁阈值
+
+# ---------- 凭据声明（实值运行时注入，禁止在此写值） ----------
+credentials_required: []       # 例：
+                               #   - key: token
+                               #     description: 接口云 token
+
+# ---------- 扩展点替换（可选，缺省用核心默认实现） ----------
+extensions: {}                 # 例：{"executor": "extensions/my_executor.py"}
+
+# ---------- 事件钩子（可选） ----------
+hooks: {}                      # 例：{"on_task_end": "extensions/on_task_end.py"}

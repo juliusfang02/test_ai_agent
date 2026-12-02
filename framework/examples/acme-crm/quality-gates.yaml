@@ -1,0 +1,19 @@
+# 质量门禁阈值（核心 GateEvaluator 只读此文件，自身不含任何数字）
+
+quality_gates:
+  functional_coverage:
+    pass: 90
+    soft_warn: 70
+    hard_stop: 70
+    p0_required: true
+    hard_stop_message: "功能覆盖率低于 70%，停止执行"
+  automation_coverage:
+    pass: 95
+    soft_warn: 80
+    hard_stop: 80
+    hard_stop_message: "自动化覆盖率低于 80%，停止执行"
+  pass_rate:
+    pass: 95
+    soft_warn: 85
+    hard_stop: 85
+    hard_stop_message: "用例通过率低于 85%，停止执行"

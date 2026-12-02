@@ -1,0 +1,39 @@
+# ACME CRM —— 最小可跑的假想接入示例
+# 演示：接入方如何用一份内容包，零核心改动地接入一套新业务系统。
+# 所有业务值均为示例占位，仅展示结构与契约。
+
+schema_version: "1.0"
+
+adapter:
+  name: acme-crm
+  version: 1.0.0
+  framework_version: ">=1.0"
+  description: ACME CRM 系统接口自动化测试内容包
+
+assets:
+  glossary_dir: glossary/
+  templates_dir: templates/
+  interface_catalog_dir: interface-catalog/
+  prompts_dir: prompts/
+  docs_dir: docs/
+  extensions_dir: extensions/
+
+glossary:
+  modules: ["contacts", "deals"]
+
+rules:
+  inference_rules: inference-rules.yaml
+  expected_status: expected-status.yaml
+  auth_config: auth-config.yaml
+  env_config: env-config.yaml
+  quality_gates: quality-gates.yaml
+
+credentials_required:
+  - key: crm_token
+    description: ACME CRM 接口云访问 token
+  - key: project_id
+    description: QTA 项目 ID
+
+extensions: {}
+
+hooks: {}

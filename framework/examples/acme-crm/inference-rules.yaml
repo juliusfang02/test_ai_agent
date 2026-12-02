@@ -1,0 +1,20 @@
+# 接口 → 模板推理规则
+
+rules:
+  - rule_id: R01
+    match:
+      path_contains: [/contacts]
+      func_keywords: [联系人, 客户]
+      param_contains: []
+    template: templates/crud_template.md
+
+  - rule_id: R02
+    match:
+      path_contains: [/deals]
+      func_keywords: [商机, 交易]
+      param_contains: []
+    template: templates/crud_template.md
+
+  - rule_id: R_FALLBACK
+    match: {}
+    template: templates/table_template.md

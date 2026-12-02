@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>目标系统 AI Agent 规则体系分析报告</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-light: #e8f0fe;
+            --primary-dark: #1557b0;
+            --success: #0d904f;
+            --success-light: #e6f4ea;
+            --warning: #e37400;
+            --warning-light: #fef7e0;
+            --danger: #d93025;
+            --danger-light: #fce8e6;
+            --info: #6c5ce7;
+            --info-light: #f0edff;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #202124;
+            --text-secondary: #5f6368;
+            --border: #dadce0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+            --shadow-hover: 0 2px 8px rgba(0,0,0,0.12), 0 8px 24px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding: 0;
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(135deg, #1a73e8 0%, #6c5ce7 50%, #a855f7 100%);
+            color: white;
+            padding: 60px 40px 50px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        .hero h1 {
+            font-size: 2.4em;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+        .hero p {
+            font-size: 1.15em;
+            opacity: 0.9;
+            max-width: 700px;
+        }
+        .hero-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 32px;
+            flex-wrap: wrap;
+        }
+        .hero-stat {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 16px 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .hero-stat .num {
+            font-size: 2em;
+            font-weight: 700;
+            display: block;
+        }
+        .hero-stat .label {
+            font-size: 0.9em;
+            opacity: 0.85;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+        }
+        .nav-inner a {
+            display: block;
+            padding: 14px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9em;
+            font-weight: 500;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .nav-inner a:hover {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 48px;
+        }
+        .section-title {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--primary);
+            display: inline-block;
+        }
+        .section-desc {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            font-size: 0.95em;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 28px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            transition: box-shadow 0.3s, transform 0.2s;
+        }
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-1px);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4em;
+            flex-shrink: 0;
+        }
+        .card-title {
+            font-size: 1.15em;
+            font-weight: 600;
+        }
+        .card-subtitle {
+            font-size: 0.82em;
+            color: var(--text-secondary);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .badge-always {
+            background: var(--success-light);
+            color: var(--success);
+            border: 1px solid #c6e7d4;
+        }
+        .badge-manual {
+            background: var(--warning-light);
+            color: var(--warning);
+            border: 1px solid #f5deb3;
+        }
+        .badge-undeclared {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid #f5c6c2;
+        }
+
+        /* Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 20px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead th {
+            background: #f1f3f4;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.88em;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+        tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 0.92em;
+            vertical-align: top;
+        }
+        tbody tr:hover {
+            background: var(--primary-light);
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Trigger List */
+        .trigger-list {
+            list-style: none;
+            padding: 0;
+        }
+        .trigger-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f3f4;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .trigger-list li:last-child {
+            border-bottom: none;
+        }
+        .trigger-list .icon {
+            font-size: 1.1em;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        /* Advantage Cards */
+        .adv-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+        .adv-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+        .adv-icon {
+            font-size: 2em;
+            margin-bottom: 12px;
+        }
+        .adv-title {
+            font-size: 1.05em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .adv-desc {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        /* Category Cards */
+        .cat-card {
+            border-left: 4px solid;
+            padding-left: 20px;
+        }
+        .cat-card.cat-gen { border-color: var(--primary); }
+        .cat-card.cat-sec { border-color: var(--danger); }
+        .cat-card.cat-std { border-color: var(--success); }
+        .cat-card.cat-env { border-color: var(--warning); }
+        .cat-card.cat-tool { border-color: var(--info); }
+        .cat-card.cat-analysis { border-color: #e91e63; }
+
+        /* Architecture Diagram */
+        .arch-diagram {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        .arch-layer {
+            display: flex;
+            align-items: stretch;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .arch-label {
+            writing-mode: vertical-lr;
+            text-orientation: mixed;
+            background: var(--primary);
+            color: white;
+            padding: 12px 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+        }
+        .arch-label.layer-sec { background: var(--danger); }
+        .arch-label.layer-std { background: var(--success); }
+        .arch-label.layer-sup { background: var(--warning); }
+        .arch-items {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+        .arch-item {
+            background: var(--primary-light);
+            border: 1px solid #c5d9f5;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.85em;
+            font-weight: 500;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+        }
+        .arch-item.item-sec { background: var(--danger-light); border-color: #f5c6c2; }
+        .arch-item.item-std { background: var(--success-light); border-color: #c6e7d4; }
+        .arch-item.item-sup { background: var(--warning-light); border-color: #f5deb3; }
+
+        .arch-arrow {
+            text-align: center;
+            font-size: 1.4em;
+            color: var(--text-secondary);
+            margin: 4px 0;
+        }
+
+        /* Issue Alert */
+        .alert {
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .alert-warn {
+            background: var(--warning-light);
+            border: 1px solid #f5deb3;
+        }
+        .alert-icon {
+            font-size: 1.3em;
+            flex-shrink: 0;
+        }
+        .alert-text {
+            font-size: 0.92em;
+        }
+        .alert-text strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Stat bars */
+        .stat-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            min-width: 60px;
+        }
+        .stat-track {
+            flex: 1;
+            height: 8px;
+            background: #f1f3f4;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .stat-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+        .stat-fill-primary { background: var(--primary); }
+        .stat-fill-success { background: var(--success); }
+        .stat-fill-warning { background: var(--warning); }
+        .stat-fill-danger { background: var(--danger); }
+        .stat-fill-info { background: var(--info); }
+        .stat-val {
+            font-size: 0.85em;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 32px 40px;
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero { padding: 40px 20px 36px; }
+            .hero h1 { font-size: 1.8em; }
+            .container { padding: 24px 16px; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .hero-stats { gap: 16px; }
+            .nav-inner a { padding: 12px 14px; font-size: 0.82em; }
+        }
+
+        /* Scroll behavior */
+        html { scroll-behavior: smooth; }
+        :target { scroll-margin-top: 60px; }
+
+        /* Flow diagram */
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+        .flow-num {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .flow-line {
+            width: 2px;
+            height: 16px;
+            background: var(--border);
+            margin-left: 17px;
+            margin-bottom: 8px;
+        }
+        .flow-text {
+            font-size: 0.92em;
+        }
+
+        /* Dimension cards for 越权 */
+        .dim-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .dim-item {
+            background: var(--danger-light);
+            border: 1px solid #f5c6c2;
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+        .dim-item .dim-icon {
+            font-size: 1.6em;
+            margin-bottom: 6px;
+        }
+        .dim-item .dim-name {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hero Banner -->
+<div class="hero">
+    <div class="hero-content">
+        <h1>🛡️ 目标系统 AI Agent 规则体系分析报告</h1>
+        <p>基于 10 个 Markdown 规则文件的全面分析，涵盖规则分类、触发条件、架构设计及综合优势评估。</p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <span class="num">10</span>
+                <span class="label">规则文件</span>
+            </div>
+            <div class="hero-stat">
+                <span class="num">~4,900</span>
+                <span class="label">总行数</span>
+            </div>
+            <div class="hero-stat">
+                <span class="num">6</span>
+                <span class="label">功能类别</span>
+            </div>
+            <div class="hero-stat">
+                <span class="num">3</span>
+                <span class="label">触发类型</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav-bar">
+    <div class="nav-inner">
+        <a href="#overview">📋 全局概览</a>
+        <a href="#classification">🏷️ 规则分类</a>
+        <a href="#architecture">🏗️ 架构视图</a>
+        <a href="#triggers">⚡ 触发条件</a>
+        <a href="#details">📖 规则详情</a>
+        <a href="#advantages">🌟 优势分析</a>
+        <a href="#issues">⚠️ 发现问题</a>
+        <a href="#summary">📊 总结</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- 1. Overview -->
+    <div class="section" id="overview">
+        <h2 class="section-title">📋 第一章 · 全局概览</h2>
+        <p class="section-desc">目标系统 AI Agent 规则体系由 10 个 Markdown 规则文件组成，总计约 4,900 行，为 CodeBuddy（内网版）提供自动化测试代码生成的完整指导框架。</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>规则文件</th>
+                        <th>行数</th>
+                        <th>触发类型</th>
+                        <th>功能类别</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td><strong>接口方法生成规则.md</strong></td>
+                        <td>698</td>
+                        <td><span class="badge badge-always">always</span></td>
+                        <td>接口方法生成</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><strong>自动化越权用例生成-越权规则.md</strong></td>
+                        <td>717</td>
+                        <td><span class="badge badge-always">always</span></td>
+                        <td>安全 / 越权测试</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td><strong>接口影响范围分析规则.md</strong></td>
+                        <td>596</td>
+                        <td><span class="badge badge-always">always</span></td>
+                        <td>影响范围分析</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td><strong>项目代码生成规范.md</strong></td>
+                        <td>509</td>
+                        <td><span class="badge badge-always">always</span></td>
+                        <td>代码规范</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td><strong>推荐工具使用规则.md</strong></td>
+                        <td>75</td>
+                        <td><span class="badge badge-always">always</span></td>
+                        <td>工具推荐</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td><strong>自动化用例模板生成规则.md</strong></td>
+                        <td>558</td>
+                        <td><span class="badge badge-manual">manual</span></td>
+                        <td>用例模板生成</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td><strong>自动化用例生成.md</strong></td>
+                        <td>65</td>
+                        <td><span class="badge badge-manual">manual</span></td>
+                        <td>用例生成（基础）</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td><strong>开发同事执行用例.md</strong></td>
+                        <td>50</td>
+                        <td><span class="badge badge-manual">manual</span></td>
+                        <td>开发执行指南</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td><strong>新需求接口拨测规则.md</strong></td>
+                        <td>1,480</td>
+                        <td><span class="badge badge-undeclared">未声明</span></td>
+                        <td>接口拨测</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td><strong>测试用例依赖环境搭建.md</strong></td>
+                        <td>148</td>
+                        <td><span class="badge badge-undeclared">未声明</span></td>
+                        <td>环境搭建</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 24px;">
+            <h3 style="font-size: 1.05em; margin-bottom: 12px;">📊 触发类型分布</h3>
+            <div class="stat-bar">
+                <span class="stat-label">always</span>
+                <div class="stat-track"><div class="stat-fill stat-fill-success" style="width:50%"></div></div>
+                <span class="stat-val">5 个</span>
+            </div>
+            <div class="stat-bar">
+                <span class="stat-label">manual</span>
+                <div class="stat-track"><div class="stat-fill stat-fill-warning" style="width:30%"></div></div>
+                <span class="stat-val">3 个</span>
+            </div>
+            <div class="stat-bar">
+                <span class="stat-label">未声明</span>
+                <div class="stat-track"><div class="stat-fill stat-fill-danger" style="width:20%"></div></div>
+                <span class="stat-val">2 个</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Classification -->
+    <div class="section" id="classification">
+        <h2 class="section-title">🏷️ 第二章 · 规则分类</h2>
+        <p class="section-desc">从「激活方式」和「功能类别」两个维度对 10 个规则进行系统分类。</p>
+
+        <h3 style="font-size: 1.15em; margin-bottom: 16px;">2.1 按激活方式分类</h3>
+
+        <div class="grid-3" style="margin-bottom: 32px;">
+            <div class="card" style="border-top: 4px solid var(--success);">
+                <div class="card-header">
+                    <div class="card-icon" style="background: var(--success-light); color: var(--success);">🟢</div>
+                    <div>
+                        <div class="card-title">always — 始终激活</div>
+                        <div class="card-subtitle">5 个规则 · 自动加载于每次会话</div>
+                    </div>
+                </div>
+                <p style="font-size:0.9em; color:var(--text-secondary); margin-bottom:12px;">
+                    在 CodeBuddy 中以 <code>type: always</code> 声明，无需用户手动调用，构成规则体系的基座层。
+                </p>
+                <ul style="font-size:0.88em; padding-left:18px; color:var(--text-secondary);">
+                    <li>接口方法生成规则</li>
+                    <li>自动化越权用例生成-越权规则</li>
+                    <li>接口影响范围分析规则</li>
+                    <li>项目代码生成规范</li>
+                    <li>推荐工具使用规则</li>
+                </ul>
+            </div>
+
+            <div class="card" style="border-top: 4px solid var(--warning);">
+                <div class="card-header">
+                    <div class="card-icon" style="background: var(--warning-light); color: var(--warning);">🟡</div>
+                    <div>
+                        <div class="card-title">manual — 手动触发</div>
+                        <div class="card-subtitle">3 个规则 · 需用户显式调用</div>
+                    </div>
+                </div>
+                <p style="font-size:0.9em; color:var(--text-secondary); margin-bottom:12px;">
+                    以 <code>type: manual</code> 声明，用户在特定场景下按需触发，避免信息过载。
+                </p>
+                <ul style="font-size:0.88em; padding-left:18px; color:var(--text-secondary);">
+                    <li>自动化用例模板生成规则</li>
+                    <li>自动化用例生成</li>
+                    <li>开发同事执行用例</li>
+                </ul>
+            </div>
+
+            <div class="card" style="border-top: 4px solid var(--danger);">
+                <div class="card-header">
+                    <div class="card-icon" style="background: var(--danger-light); color: var(--danger);">🔴</div>
+                    <div>
+                        <div class="card-title">未声明触发类型</div>
+                        <div class="card-subtitle">2 个规则 · 缺少 YAML 元数据</div>
+                    </div>
+                </div>
+                <p style="font-size:0.9em; color:var(--text-secondary); margin-bottom:12px;">
+                    未包含 <code>type</code> YAML frontmatter，可能需要补充声明以纳入 CodeBuddy 自动加载体系。
+                </p>
+                <ul style="font-size:0.88em; padding-left:18px; color:var(--text-secondary);">
+                    <li>新需求接口拨测规则</li>
+                    <li>测试用例依赖环境搭建</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3 style="font-size: 1.15em; margin-bottom: 16px;">2.2 按功能类别分类</h3>
+
+        <div class="grid-2">
+            <div class="card cat-card cat-gen">
+                <h4 style="color:var(--primary); margin-bottom:8px;">🧪 测试生成类（4 个）</h4>
+                <p style="font-size:0.9em; color:var(--text-secondary);">涵盖从接口方法生成、用例模板到基础用例和接口拨测的完整测试代码生成链路。</p>
+                <div style="margin-top:10px; font-size:0.85em;">
+                    <span class="badge badge-always">接口方法生成规则</span>
+                    <span class="badge badge-manual">自动化用例模板生成规则</span>
+                    <span class="badge badge-manual">自动化用例生成</span>
+                    <span class="badge badge-undeclared">新需求接口拨测规则</span>
+                </div>
+            </div>
+
+            <div class="card cat-card cat-sec">
+                <h4 style="color:var(--danger); margin-bottom:8px;">🔒 安全测试类（1 个）</h4>
+                <p style="font-size:0.9em; color:var(--text-secondary);">专注于权限越权测试，覆盖 6 大越权维度，确保接口安全基线。</p>
+                <div style="margin-top:10px; font-size:0.85em;">
+                    <span class="badge badge-always">自动化越权用例生成-越权规则</span>
+                </div>
+            </div>
+
+            <div class="card cat-card cat-analysis">
+                <h4 style="color:#e91e63; margin-bottom:8px;">🔍 影响分析类（1 个）</h4>
+                <p style="font-size:0.9em; color:var(--text-secondary);">基于 13 个业务模块进行接口变更影响范围分析，输出 Gherkin 场景和 BVT 模板。</p>
+                <div style="margin-top:10px; font-size:0.85em;">
+                    <span class="badge badge-always">接口影响范围分析规则</span>
+                </div>
+            </div>
+
+            <div class="card cat-card cat-std">
+                <h4 style="color:var(--success); margin-bottom:8px;">📐 代码规范类（1 个）</h4>
+                <p style="font-size:0.9em; color:var(--text-secondary);">基于 PEP 8 定义 目标系统 项目 Python 编码规范，覆盖命名、导入、断言等标准。</p>
+                <div style="margin-top:10px; font-size:0.85em;">
+                    <span class="badge badge-always">项目代码生成规范</span>
+                </div>
+            </div>
+
+            <div class="card cat-card cat-env">
+                <h4 style="color:var(--warning); margin-bottom:8px;">⚙️ 环境与执行类（2 个）</h4>
+                <p style="font-size:0.9em; color:var(--text-secondary);">覆盖环境搭建（uv、Python 3.7、23 个依赖包）和开发者执行用例的操作指南。</p>
+                <div style="margin-top:10px; font-size:0.85em;">
+                    <span class="badge badge-undeclared">测试用例依赖环境搭建</span>
+                    <span class="badge badge-manual">开发同事执行用例</span>
+                </div>
+            </div>
+
+            <div class="card cat-card cat-tool">
+                <h4 style="color:var(--info); margin-bottom:8px;">🛠️ 工具推荐类（1 个）</h4>
+                <p style="font-size:0.9em; color:var(--text-secondary);">推荐 PRD 分析和越权测试的专用 Skill / 工具，实现规则与工具的协同。</p>
+                <div style="margin-top:10px; font-size:0.85em;">
+                    <span class="badge badge-always">推荐工具使用规则</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Architecture -->
+    <div class="section" id="architecture">
+        <h2 class="section-title">🏗️ 第三章 · 规则体系架构</h2>
+        <p class="section-desc">规则体系采用分层架构设计，从基座规范到功能生成再到安全保障形成完整闭环。</p>
+
+        <div class="arch-diagram">
+            <div style="font-weight:600; margin-bottom:16px; font-size:1.05em;">规则分层架构图</div>
+
+            <div class="arch-layer">
+                <div class="arch-label layer-sup">支撑层</div>
+                <div class="arch-items">
+                    <div class="arch-item item-sup">🛠️ 推荐工具使用规则</div>
+                    <div class="arch-item item-sup">⚙️ 测试用例依赖环境搭建</div>
+                    <div class="arch-item item-sup">👨‍💻 开发同事执行用例</div>
+                </div>
+            </div>
+            <div class="arch-arrow">⬇</div>
+
+            <div class="arch-layer">
+                <div class="arch-label layer-sec">安全层</div>
+                <div class="arch-items">
+                    <div class="arch-item item-sec">🔒 自动化越权用例生成-越权规则</div>
+                    <div class="arch-item item-sec">🔍 接口影响范围分析规则</div>
+                </div>
+            </div>
+            <div class="arch-arrow">⬇</div>
+
+            <div class="arch-layer">
+                <div class="arch-label">生成层</div>
+                <div class="arch-items">
+                    <div class="arch-item">🔌 接口方法生成规则</div>
+                    <div class="arch-item">📋 自动化用例模板生成规则</div>
+                    <div class="arch-item">🧪 自动化用例生成</div>
+                    <div class="arch-item">📡 新需求接口拨测规则</div>
+                </div>
+            </div>
+            <div class="arch-arrow">⬇</div>
+
+            <div class="arch-layer">
+                <div class="arch-label layer-std">基座层</div>
+                <div class="arch-items">
+                    <div class="arch-item item-std">📐 项目代码生成规范（PEP 8 + 目标系统 约定）</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Trigger Conditions -->
+    <div class="section" id="triggers">
+        <h2 class="section-title">⚡ 第四章 · 规则触发条件</h2>
+        <p class="section-desc">每个规则都有明确的触发场景，以下详细列出各规则的激活条件和适用上下文。</p>
+
+        <div class="grid-2">
+            <!-- 1 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:var(--primary-light); color:var(--primary);">🔌</div>
+                    <div>
+                        <div class="card-title">接口方法生成规则</div>
+                        <div class="card-subtitle"><span class="badge badge-always">always</span> · 698 行</div>
+                    </div>
+                </div>
+                <ul class="trigger-list">
+                    <li><span class="icon">🎯</span><span>当需要为 <strong>OpenAPI / Admin CGI / Internal / Polaris（北极星）</strong>接口创建客户端方法时自动生效</span></li>
+                    <li><span class="icon">📂</span><span>识别接口类型（POST/GET/PATCH/DELETE）后按 <strong>15 个模板</strong>自动选择对应生成方案</span></li>
+                    <li><span class="icon">🔗</span><span>在「接口方法未存在于现有 client 文件」时触发新方法生成</span></li>
+                </ul>
+            </div>
+
+            <!-- 2 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:var(--danger-light); color:var(--danger);">🔒</div>
+                    <div>
+                        <div class="card-title">自动化越权用例生成-越权规则</div>
+                        <div class="card-subtitle"><span class="badge badge-always">always</span> · 717 行</div>
+                    </div>
+                </div>
+                <ul class="trigger-list">
+                    <li><span class="icon">🎯</span><span>当需要生成<strong>权限安全测试用例</strong>时自动生效</span></li>
+                    <li><span class="icon">🛡️</span><span>基于接口鉴权类型自动选择 <strong>6 大越权维度</strong>组合</span></li>
+                    <li><span class="icon">📋</span><span>每个需要鉴权的接口都会触发越权场景分析</span></li>
+                </ul>
+            </div>
+
+            <!-- 3 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:#fce4ec; color:#e91e63;">🔍</div>
+                    <div>
+                        <div class="card-title">接口影响范围分析规则</div>
+                        <div class="card-subtitle"><span class="badge badge-always">always</span> · 596 行</div>
+                    </div>
+                </div>
+                <ul class="trigger-list">
+                    <li><span class="icon">🎯</span><span>当分析<strong>接口变更对业务模块的影响</strong>时自动生效</span></li>
+                    <li><span class="icon">📊</span><span>涉及 <strong>13 个业务模块（M01-M13）</strong>的跨模块影响矩阵分析</span></li>
+                    <li><span class="icon">📝</span><span>输出 Gherkin 场景描述 + BVT 冒烟测试模板</span></li>
+                </ul>
+            </div>
+
+            <!-- 4 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:var(--success-light); color:var(--success);">📐</div>
+                    <div>
+                        <div class="card-title">项目代码生成规范</div>
+                        <div class="card-subtitle"><span class="badge badge-always">always</span> · 509 行</div>
+                    </div>
+                </div>
+                <ul class="trigger-list">
+                    <li><span class="icon">🎯</span><span><strong>所有代码生成场景</strong>均自动生效，作为基座规范约束所有输出</span></li>
+                    <li><span class="icon">📏</span><span>覆盖命名规范、import 顺序、断言写法、Data-Drive 模式等</span></li>
+                    <li><span class="icon">🏗️</span><span>定义 <code>ApiTestCaseBase</code> 和 <code>ApiClientBase</code> 的继承体系</span></li>
+                </ul>
+            </div>
+
+            <!-- 5 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:var(--info-light); color:var(--info);">🛠️</div>
+                    <div>
+                        <div class="card-title">推荐工具使用规则</div>
+                        <div class="card-subtitle"><span class="badge badge-always">always</span> · 75 行</div>
+                    </div>
+                </div>
+                <ul class="trigger-list">
+                    <li><span class="icon">🎯</span><span>当检测到用户可使用特定 <strong>Skill / 工具</strong>提升效率时自动推荐</span></li>
+                    <li><span class="icon">📄</span><span>PRD 文档分析场景推荐使用「PRD 分析 Skill」</span></li>
+                    <li><span class="icon">🔐</span><span>越权测试场景推荐使用「越权测试 Skill」</span></li>
+                </ul>
+            </div>
+
+            <!-- 6 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:var(--warning-light); color:var(--warning);">📋</div>
+                    <div>
+                        <div class="card-title">自动化用例模板生成规则</div>
+                        <div class="card-subtitle"><span class="badge badge-manual">manual</span> · 558 行</div>
+                    </div>
+                </div>
+                <ul class="trigger-list">
+                    <li><span class="icon">🎯</span><span>用户<strong>手动调用</strong>时激活，用于生成结构化的测试用例模板</span></li>
+                    <li><span class="icon">📦</span><span>提供 <strong>25 个用例模板</strong> + <strong>9 个方法模板</strong>的模板库</span></li>
+                    <li><span class="icon">🔄</span><span>根据接口类型和鉴权方式自动选择最佳模板组合</span></li>
+                </ul>
+            </div>
+
+            <!-- 7 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:var(--warning-light); color:var(--warning);">🧪</div>
+                    <div>
+                        <div class="card-title">自动化用例生成</div>
+                        <div class="card-subtitle"><span class="badge badge-manual">manual</span> · 65 行</div>
+                    </div>
+                </div>
+                <ul class="trigger-list">
+                    <li><span class="icon">🎯</span><span>用户<strong>手动调用</strong>时激活，提供基础的测试用例代码生成</span></li>
+                    <li><span class="icon">📝</span><span>轻量级规则，适合快速生成标准用例框架代码</span></li>
+                </ul>
+            </div>
+
+            <!-- 8 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:var(--warning-light); color:var(--warning);">👨‍💻</div>
+                    <div>
+                        <div class="card-title">开发同事执行用例</div>
+                        <div class="card-subtitle"><span class="badge badge-manual">manual</span> · 50 行</div>
+                    </div>
+                </div>
+                <ul class="trigger-list">
+                    <li><span class="icon">🎯</span><span>用户<strong>手动调用</strong>时激活，指导开发同事执行测试用例</span></li>
+                    <li><span class="icon">🖥️</span><span>提供命令行执行步骤和环境准备指导</span></li>
+                </ul>
+            </div>
+
+            <!-- 9 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:var(--danger-light); color:var(--danger);">📡</div>
+                    <div>
+                        <div class="card-title">新需求接口拨测规则</div>
+                        <div class="card-subtitle"><span class="badge badge-undeclared">未声明</span> · 1,480 行 · 最大文件</div>
+                    </div>
+                </div>
+                <ul class="trigger-list">
+                    <li><span class="icon">🎯</span><span>缺少 YAML frontmatter，触发方式<strong>未明确声明</strong></span></li>
+                    <li><span class="icon">📡</span><span>适用于<strong>新需求接口拨测</strong>场景，包含完整的 5 步拨测流程</span></li>
+                    <li><span class="icon">🔄</span><span>版本 v1.9，使用 <code>AppClient</code> + <code>ApiClientBase</code> + DataDrive 模式</span></li>
+                    <li><span class="icon">⚠️</span><span>存在 <strong>3 处 Git 合并冲突</strong>（<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code>），需人工修复</span></li>
+                </ul>
+            </div>
+
+            <!-- 10 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:var(--danger-light); color:var(--danger);">⚙️</div>
+                    <div>
+                        <div class="card-title">测试用例依赖环境搭建</div>
+                        <div class="card-subtitle"><span class="badge badge-undeclared">未声明</span> · 148 行</div>
+                    </div>
+                </div>
+                <ul class="trigger-list">
+                    <li><span class="icon">🎯</span><span>缺少 YAML frontmatter，触发方式<strong>未明确声明</strong></span></li>
+                    <li><span class="icon">🐍</span><span>适用于<strong>新环境初始化</strong>，配置 uv、Python 3.7、23 个依赖包</span></li>
+                    <li><span class="icon">🪞</span><span>使用 3 个腾讯内部 PyPI 镜像源</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Detailed Rule Analysis -->
+    <div class="section" id="details">
+        <h2 class="section-title">📖 第五章 · 核心规则详情</h2>
+        <p class="section-desc">深入分析关键规则的内部结构和核心能力。</p>
+
+        <!-- 接口方法生成规则 -->
+        <div class="card" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 16px;">🔌 接口方法生成规则 — 15 大方法模板</h3>
+            <p style="font-size:0.9em; color:var(--text-secondary); margin-bottom:16px;">
+                根据接口类型（OpenAPI / Admin CGI / Internal / Polaris）和 HTTP 方法（POST/GET/PATCH/DELETE）自动选择对应的客户端方法模板。
+            </p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>接口类型</th><th>POST</th><th>GET</th><th>PATCH</th><th>DELETE</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>OpenAPI</strong></td>
+                            <td>✅ post_openapi</td>
+                            <td>✅ get_openapi</td>
+                            <td>✅ patch_openapi</td>
+                            <td>✅ delete_openapi</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Admin CGI</strong></td>
+                            <td>✅ post_cgi</td>
+                            <td>✅ get_cgi</td>
+                            <td>—</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Internal</strong></td>
+                            <td>✅ post_internal</td>
+                            <td>✅ get_internal</td>
+                            <td>✅ patch_internal</td>
+                            <td>✅ delete_internal</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Polaris（北极星）</strong></td>
+                            <td>✅ post_polaris</td>
+                            <td>✅ get_polaris</td>
+                            <td>✅ patch_polaris</td>
+                            <td>—</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 越权规则 -->
+        <div class="card" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 16px;">🔒 越权测试规则 — 6 大维度</h3>
+            <p style="font-size:0.9em; color:var(--text-secondary); margin-bottom:16px;">
+                覆盖最全面的权限越权测试场景，每个维度都有完整的代码示例和断言标准。
+            </p>
+            <div class="dim-grid">
+                <div class="dim-item">
+                    <div class="dim-icon">🚫</div>
+                    <div class="dim-name">无鉴权访问</div>
+                </div>
+                <div class="dim-item">
+                    <div class="dim-icon">🔄</div>
+                    <div class="dim-name">跨租户越权</div>
+                </div>
+                <div class="dim-item">
+                    <div class="dim-icon">🎭</div>
+                    <div class="dim-name">替换鉴权信息</div>
+                </div>
+                <div class="dim-item">
+                    <div class="dim-icon">👤</div>
+                    <div class="dim-name">角色越权</div>
+                </div>
+                <div class="dim-item">
+                    <div class="dim-icon">⛔</div>
+                    <div class="dim-name">无权限角色</div>
+                </div>
+                <div class="dim-item">
+                    <div class="dim-icon">🔑</div>
+                    <div class="dim-name">错误鉴权类型</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 影响范围分析 -->
+        <div class="card" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 16px;">🔍 接口影响范围分析 — 13 大业务模块</h3>
+            <p style="font-size:0.9em; color:var(--text-secondary); margin-bottom:16px;">
+                构建完整的业务模块依赖矩阵，精确评估每个接口变更的影响范围。
+            </p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>模块编号</th><th>模块名称</th><th>模块编号</th><th>模块名称</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>M01</td><td>账号管理</td><td>M08</td><td>数据同步</td></tr>
+                        <tr><td>M02</td><td>认证管理</td><td>M09</td><td>平台管理</td></tr>
+                        <tr><td>M03</td><td>权限管理</td><td>M10</td><td>审计与日志</td></tr>
+                        <tr><td>M04</td><td>组织架构管理</td><td>M11</td><td>OpenAPI 管理</td></tr>
+                        <tr><td>M05</td><td>应用管理</td><td>M12</td><td>通讯录管理</td></tr>
+                        <tr><td>M06</td><td>自定义字段</td><td>M13</td><td>通讯录隐藏规则</td></tr>
+                        <tr><td>M07</td><td>安全策略</td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 新需求接口拨测 -->
+        <div class="card">
+            <h3 style="margin-bottom: 16px;">📡 新需求接口拨测规则 — 5 步拨测流程</h3>
+            <p style="font-size:0.9em; color:var(--text-secondary); margin-bottom:16px;">
+                最大的规则文件（1,480 行），定义了完整的接口拨测工作流。版本 v1.9。
+            </p>
+            <div class="flow-step">
+                <div class="flow-num">1</div>
+                <div class="flow-text"><strong>需求分析</strong> — 解析 PRD / 接口文档，提取接口列表</div>
+            </div>
+            <div class="flow-line"></div>
+            <div class="flow-step">
+                <div class="flow-num">2</div>
+                <div class="flow-text"><strong>接口方法生成</strong> — 按接口类型匹配 AppClient / ApiClientBase 模板</div>
+            </div>
+            <div class="flow-line"></div>
+            <div class="flow-step">
+                <div class="flow-num">3</div>
+                <div class="flow-text"><strong>拨测用例编写</strong> — 使用 DataDrive 数据驱动模式生成参数化用例</div>
+            </div>
+            <div class="flow-line"></div>
+            <div class="flow-step">
+                <div class="flow-num">4</div>
+                <div class="flow-text"><strong>用例执行与调试</strong> — 执行拨测，收集响应结果</div>
+            </div>
+            <div class="flow-line"></div>
+            <div class="flow-step">
+                <div class="flow-num">5</div>
+                <div class="flow-text"><strong>结果验证</strong> — 断言校验 + 错误分析 + 重试机制</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Advantages -->
+    <div class="section" id="advantages">
+        <h2 class="section-title">🌟 第六章 · 规则体系优势</h2>
+        <p class="section-desc">目标系统 AI Agent 规则体系相比传统测试方法具有显著的工程优势。</p>
+
+        <div class="grid-3">
+            <div class="adv-card">
+                <div class="adv-icon">🏗️</div>
+                <div class="adv-title">分层架构设计</div>
+                <div class="adv-desc">基座层（代码规范）→ 生成层（方法/用例/拨测）→ 安全层（越权/影响分析）→ 支撑层（工具/环境），各层职责清晰、解耦合理。</div>
+            </div>
+
+            <div class="adv-card">
+                <div class="adv-icon">🔌</div>
+                <div class="adv-title">全接口类型覆盖</div>
+                <div class="adv-desc">支持 OpenAPI、Admin CGI、Internal、Polaris（北极星）四种接口类型，15 个方法模板覆盖 POST/GET/PATCH/DELETE 全操作。</div>
+            </div>
+
+            <div class="adv-card">
+                <div class="adv-icon">🛡️</div>
+                <div class="adv-title">深度安全保障</div>
+                <div class="adv-desc">6 大越权维度（无鉴权、跨租户、替换鉴权、角色越权、无权限角色、错误鉴权类型）确保安全基线无死角。</div>
+            </div>
+
+            <div class="adv-card">
+                <div class="adv-icon">🔄</div>
+                <div class="adv-title">数据驱动模式</div>
+                <div class="adv-desc">基于 <code>@datadrive.DataDrive</code> 装饰器实现参数化测试，一套用例代码覆盖多组数据场景，极大提升用例复用率。</div>
+            </div>
+
+            <div class="adv-card">
+                <div class="adv-icon">📊</div>
+                <div class="adv-title">跨模块影响分析</div>
+                <div class="adv-desc">13 个业务模块的依赖矩阵 + Gherkin 场景输出 + BVT 冒烟模板，精确评估变更影响范围，避免遗漏回归测试。</div>
+            </div>
+
+            <div class="adv-card">
+                <div class="adv-icon">⚡</div>
+                <div class="adv-title">智能触发机制</div>
+                <div class="adv-desc">always 规则自动加载构成常驻上下文，manual 规则按需激活降低信息噪音，两种模式协同高效。</div>
+            </div>
+
+            <div class="adv-card">
+                <div class="adv-icon">📐</div>
+                <div class="adv-title">强代码规范约束</div>
+                <div class="adv-desc">基于 PEP 8 扩展的 目标系统 专属规范（509 行），覆盖命名、导入、断言、继承体系，确保生成代码一致性。</div>
+            </div>
+
+            <div class="adv-card">
+                <div class="adv-icon">🎯</div>
+                <div class="adv-title">模板库丰富</div>
+                <div class="adv-desc">25 个用例模板 + 9 个方法模板 + 15 个接口方法模板，覆盖绝大多数自动化测试代码生成场景。</div>
+            </div>
+
+            <div class="adv-card">
+                <div class="adv-icon">🔗</div>
+                <div class="adv-title">CodeBuddy 深度集成</div>
+                <div class="adv-desc">通过 YAML frontmatter 元数据与 CodeBuddy（内网版）原生集成，实现规则的自动加载与按需触发。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Issues -->
+    <div class="section" id="issues">
+        <h2 class="section-title">⚠️ 第七章 · 发现问题与建议</h2>
+        <p class="section-desc">分析过程中发现的问题及改进建议。</p>
+
+        <div class="alert alert-warn">
+            <span class="alert-icon">⚠️</span>
+            <div class="alert-text">
+                <strong>Git 合并冲突（严重）</strong>
+                <code>新需求接口拨测规则.md</code> 中存在 <strong>3 处</strong>未解决的 Git 合并冲突（<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> / <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; pre_merge</code>），涉及 <code>owner</code> 属性在 <code>"luffytian"</code> 和 <code>"auto_generated"</code> 之间的冲突。需人工修复。
+            </div>
+        </div>
+
+        <div class="alert alert-warn">
+            <span class="alert-icon">📋</span>
+            <div class="alert-text">
+                <strong>触发类型未声明（中等）</strong>
+                <code>新需求接口拨测规则.md</code> 和 <code>测试用例依赖环境搭建.md</code> 缺少 YAML frontmatter 中的 <code>type</code> 声明。建议补充为 <code>type: always</code> 或 <code>type: manual</code> 以完整纳入 CodeBuddy 触发体系。
+            </div>
+        </div>
+
+        <div class="alert alert-warn">
+            <span class="alert-icon">📏</span>
+            <div class="alert-text">
+                <strong>规则体积差异大（轻微）</strong>
+                最大文件 <code>新需求接口拨测规则.md</code>（1,480 行）是最小文件 <code>开发同事执行用例.md</code>（50 行）的近 30 倍。可考虑对超大规则文件进行拆分以提升可维护性。
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+            <h3 style="margin-bottom:12px;">💡 改进建议汇总</h3>
+            <div class="table-wrap" style="box-shadow:none; border:none;">
+                <table>
+                    <thead>
+                        <tr><th>优先级</th><th>问题</th><th>建议</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-undeclared">P0</span></td>
+                            <td>Git 合并冲突 × 3</td>
+                            <td>立即修复 <code>新需求接口拨测规则.md</code> 中的冲突标记</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-manual">P1</span></td>
+                            <td>2 个文件缺少触发类型</td>
+                            <td>为这 2 个文件补充 YAML frontmatter <code>type</code> 字段</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-always">P2</span></td>
+                            <td>超大规则文件</td>
+                            <td>考虑将 1,480 行的拨测规则拆分为多个子规则</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-always">P2</span></td>
+                            <td>版本管理不统一</td>
+                            <td>仅拨测规则标注了 v1.9，建议所有规则统一版本管理</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. Summary -->
+    <div class="section" id="summary">
+        <h2 class="section-title">📊 第八章 · 总结</h2>
+        <p class="section-desc">规则体系的整体评估与关键数据汇总。</p>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">📈 核心指标</h3>
+                <div class="stat-bar">
+                    <span class="stat-label">覆盖度</span>
+                    <div class="stat-track"><div class="stat-fill stat-fill-success" style="width:90%"></div></div>
+                    <span class="stat-val">90%</span>
+                </div>
+                <div class="stat-bar">
+                    <span class="stat-label">规范性</span>
+                    <div class="stat-track"><div class="stat-fill stat-fill-primary" style="width:80%"></div></div>
+                    <span class="stat-val">80%</span>
+                </div>
+                <div class="stat-bar">
+                    <span class="stat-label">安全性</span>
+                    <div class="stat-track"><div class="stat-fill stat-fill-danger" style="width:95%"></div></div>
+                    <span class="stat-val">95%</span>
+                </div>
+                <div class="stat-bar">
+                    <span class="stat-label">可维护</span>
+                    <div class="stat-track"><div class="stat-fill stat-fill-warning" style="width:70%"></div></div>
+                    <span class="stat-val">70%</span>
+                </div>
+                <div class="stat-bar">
+                    <span class="stat-label">集成度</span>
+                    <div class="stat-track"><div class="stat-fill stat-fill-info" style="width:85%"></div></div>
+                    <span class="stat-val">85%</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">🎯 总体评价</h3>
+                <p style="font-size:0.92em; line-height:1.8; color:var(--text-secondary);">
+                    目标系统 AI Agent 规则体系是一套<strong>成熟度较高</strong>的自动化测试代码生成规范集，具备以下显著特征：
+                </p>
+                <ul style="font-size:0.9em; padding-left:18px; margin-top:12px; color:var(--text-secondary);">
+                    <li><strong>完整性强</strong> — 覆盖从环境搭建到用例生成到安全验证的全链路</li>
+                    <li><strong>安全意识领先</strong> — 6 维越权测试 + 影响范围分析为安全测试树立标杆</li>
+                    <li><strong>工程化程度高</strong> — 分层架构 + 模板化 + 数据驱动的现代测试工程实践</li>
+                    <li><strong>待改进</strong> — 需修复合并冲突、补充触发类型声明、优化大文件结构</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:20px; text-align:center; padding:32px;">
+            <div style="font-size:2.5em; margin-bottom:12px;">🏆</div>
+            <h3 style="margin-bottom:8px;">综合评分</h3>
+            <div style="font-size:3em; font-weight:700; color:var(--primary);">84 <span style="font-size:0.4em; color:var(--text-secondary);">/ 100</span></div>
+            <p style="color:var(--text-secondary); font-size:0.9em; margin-top:8px;">规则体系成熟度：<strong>良好</strong>（修复已知问题后可达 90+）</p>
+        </div>
+    </div>
+
+</div>
+
+<div class="footer">
+    <p>📄 目标系统 AI Agent 规则体系分析报告 · 生成时间：2026-04-08 · 数据来源：rules/ 目录 10 个 Markdown 文件</p>
+    <p>Powered by 目标系统 AI Agent Analysis Engine</p>
+</div>
+
+</body>
+</html>

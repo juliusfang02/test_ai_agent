@@ -1,0 +1,19 @@
+# 鉴权 / 类名 / 账号约定
+
+auth:
+  base_class: CrmTestCaseBase
+  owner: tester
+  timeout: 60
+  priority: P0
+  status: Ready
+  clients:
+    - id: app_client
+      class: CrmClient
+  accounts:
+    - group_name: tenant_a
+      app: crm
+      role: 0
+    - group_name: tenant_b
+      app: crm
+      role: 1
+  token_types: [u-token, t-token]

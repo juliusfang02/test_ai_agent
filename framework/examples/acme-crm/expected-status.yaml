@@ -1,0 +1,9 @@
+# 预期状态码（核心用配置引用替代硬编码）
+
+expected_status:
+  success: 200
+  unauthenticated: 401
+  invalid_token: 401
+  cross_tenant: [400, 403]
+  insufficient_role: 403
+  unauthorized_client: [400, 403]

@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>目标系统 场景模板知识库 · 深度分析报告</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card-hover: #22263a;
+    --border: #2a2e3e;
+    --accent: #6c63ff;
+    --accent-light: #8b83ff;
+    --accent-glow: rgba(108,99,255,.18);
+    --green: #2ecc71;
+    --green-bg: rgba(46,204,113,.12);
+    --orange: #f39c12;
+    --orange-bg: rgba(243,156,18,.12);
+    --red: #e74c3c;
+    --red-bg: rgba(231,76,60,.12);
+    --cyan: #00d2ff;
+    --cyan-bg: rgba(0,210,255,.10);
+    --text: #e4e4e7;
+    --text-dim: #9ca3af;
+    --text-muted: #6b7280;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,.35);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- Header ---- */
+  .hero {
+    background: linear-gradient(135deg, #1a1040 0%, #0f1117 50%, #0a1628 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 0 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: radial-gradient(ellipse 600px 400px at 50% 0%, var(--accent-glow), transparent);
+    pointer-events:none;
+  }
+  .hero h1 { font-size:2.4rem; font-weight:700; letter-spacing:-.02em; position:relative; }
+  .hero h1 span { color:var(--accent-light); }
+  .hero p { color:var(--text-dim); margin-top:12px; font-size:1.05rem; position:relative; }
+  .hero .meta-row {
+    display:flex; justify-content:center; gap:32px; margin-top:20px; position:relative;
+  }
+  .hero .meta-row .chip {
+    background: var(--card);
+    border:1px solid var(--border);
+    padding:6px 16px;
+    border-radius:20px;
+    font-size:.85rem;
+    color:var(--text-dim);
+  }
+  .hero .meta-row .chip b { color:var(--accent-light); }
+
+  /* ---- Container ---- */
+  .container { max-width:1200px; margin:0 auto; padding:0 24px; }
+
+  /* ---- Nav ---- */
+  .nav-bar {
+    position:sticky; top:0; z-index:100;
+    background:rgba(15,17,23,.88);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:0 24px;
+  }
+  .nav-bar .inner {
+    max-width:1200px; margin:0 auto;
+    display:flex; gap:4px; overflow-x:auto;
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+  }
+  .nav-bar .inner::-webkit-scrollbar { display:none; }
+  .nav-bar a {
+    color:var(--text-dim); text-decoration:none; white-space:nowrap;
+    padding:12px 14px; font-size:.85rem; border-bottom:2px solid transparent;
+    transition:.2s;
+  }
+  .nav-bar a:hover, .nav-bar a.active { color:var(--accent-light); border-bottom-color:var(--accent); }
+
+  /* ---- Section ---- */
+  section { padding:56px 0 32px; }
+  section h2 {
+    font-size:1.55rem; font-weight:700; margin-bottom:8px;
+    display:flex; align-items:center; gap:10px;
+  }
+  section h2 .icon { font-size:1.3rem; }
+  section .subtitle { color:var(--text-dim); margin-bottom:28px; font-size:.95rem; }
+
+  /* ---- Stat Grid ---- */
+  .stat-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:16px; margin-bottom:32px;
+  }
+  .stat-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px 24px; text-align:center; transition:.25s;
+  }
+  .stat-card:hover { border-color:var(--accent); box-shadow:0 0 20px var(--accent-glow); transform:translateY(-2px); }
+  .stat-card .num { font-size:2.2rem; font-weight:800; color:var(--accent-light); }
+  .stat-card .label { color:var(--text-dim); font-size:.85rem; margin-top:4px; }
+
+  /* ---- Table ---- */
+  .table-wrap {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    overflow-x:auto; margin-bottom:24px;
+  }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  thead th {
+    background:rgba(108,99,255,.08); color:var(--accent-light);
+    text-align:left; padding:12px 16px; font-weight:600;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  tbody td {
+    padding:10px 16px; border-bottom:1px solid var(--border);
+    vertical-align:top;
+  }
+  tbody tr:hover { background:var(--card-hover); }
+  tbody tr:last-child td { border-bottom:none; }
+
+  /* ---- Badge ---- */
+  .badge {
+    display:inline-block; padding:2px 10px; border-radius:10px;
+    font-size:.75rem; font-weight:600; line-height:1.6;
+  }
+  .badge-purple { background:var(--accent-glow); color:var(--accent-light); }
+  .badge-green  { background:var(--green-bg); color:var(--green); }
+  .badge-orange { background:var(--orange-bg); color:var(--orange); }
+  .badge-red    { background:var(--red-bg); color:var(--red); }
+  .badge-cyan   { background:var(--cyan-bg); color:var(--cyan); }
+
+  /* ---- Cards ---- */
+  .card-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+    gap:16px;
+  }
+  .tpl-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px 24px; transition:.25s; position:relative; overflow:hidden;
+  }
+  .tpl-card:hover { border-color:var(--accent); box-shadow:var(--shadow); transform:translateY(-2px); }
+  .tpl-card .tpl-title { font-weight:700; font-size:1rem; margin-bottom:6px; color:#fff; }
+  .tpl-card .tpl-domain { font-size:.78rem; color:var(--accent-light); margin-bottom:10px; }
+  .tpl-card .tpl-desc { font-size:.85rem; color:var(--text-dim); margin-bottom:12px; line-height:1.55; }
+  .tpl-card .tpl-meta { display:flex; flex-wrap:wrap; gap:6px; }
+
+  /* ---- Flow ---- */
+  .flow-steps {
+    display:flex; flex-wrap:wrap; gap:12px; margin-bottom:24px;
+  }
+  .flow-step {
+    flex:1; min-width:160px;
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:16px 20px; position:relative;
+  }
+  .flow-step .step-num {
+    width:28px; height:28px; border-radius:50%;
+    background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:.8rem; font-weight:700; margin-bottom:8px;
+  }
+  .flow-step .step-title { font-weight:700; font-size:.9rem; margin-bottom:4px; }
+  .flow-step .step-desc { font-size:.8rem; color:var(--text-dim); line-height:1.5; }
+
+  /* ---- Auth Matrix ---- */
+  .auth-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+    gap:14px; margin-bottom:24px;
+  }
+  .auth-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:16px; transition:.2s;
+  }
+  .auth-card:hover { border-color:var(--accent); }
+  .auth-card .auth-name { font-weight:700; font-size:.95rem; margin-bottom:4px; }
+  .auth-card .auth-detail { font-size:.8rem; color:var(--text-dim); line-height:1.55; }
+
+  /* ---- Coverage ---- */
+  .coverage-bar {
+    height:8px; border-radius:4px; background:var(--border); overflow:hidden; margin:8px 0;
+  }
+  .coverage-bar .fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--green)); }
+
+  /* ---- Info Box ---- */
+  .info-box {
+    background:var(--card); border-left:4px solid var(--accent);
+    border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+    padding:16px 20px; margin-bottom:20px; font-size:.88rem; color:var(--text-dim);
+  }
+  .info-box b { color:var(--text); }
+
+  /* ---- Detail Sections ---- */
+  .detail-section {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:24px; margin-bottom:20px;
+  }
+  .detail-section h3 { font-size:1.1rem; font-weight:700; margin-bottom:12px; color:#fff; }
+  .detail-section h4 { font-size:.95rem; font-weight:600; margin:16px 0 8px; color:var(--accent-light); }
+  .detail-section ul { padding-left:20px; margin-bottom:8px; }
+  .detail-section li { font-size:.85rem; color:var(--text-dim); margin-bottom:4px; }
+  .detail-section code {
+    background:rgba(108,99,255,.1); color:var(--accent-light);
+    padding:1px 6px; border-radius:4px; font-size:.82rem;
+  }
+
+  /* ---- Trigger Table ---- */
+  .trigger-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px 24px; margin-bottom:14px; transition:.2s;
+  }
+  .trigger-card:hover { border-color:var(--accent); }
+  .trigger-card .trigger-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .trigger-card .trigger-title { font-weight:700; font-size:1rem; }
+  .trigger-card .trigger-body { font-size:.85rem; color:var(--text-dim); line-height:1.6; }
+  .trigger-card .trigger-body code {
+    background:rgba(108,99,255,.1); color:var(--accent-light);
+    padding:1px 6px; border-radius:4px; font-size:.82rem;
+  }
+  .kw-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .kw { background:rgba(108,99,255,.08); color:var(--accent-light); padding:2px 10px; border-radius:12px; font-size:.75rem; }
+
+  /* ---- Footer ---- */
+  footer {
+    text-align:center; padding:40px 0; color:var(--text-muted); font-size:.8rem;
+    border-top:1px solid var(--border);
+  }
+
+  /* ---- Responsive ---- */
+  @media(max-width:640px) {
+    .hero h1 { font-size:1.6rem; }
+    .hero .meta-row { flex-direction:column; align-items:center; gap:10px; }
+    .card-grid { grid-template-columns:1fr; }
+    .stat-grid { grid-template-columns:repeat(2,1fr); }
+    .flow-steps { flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero">
+  <div class="container">
+    <h1>目标系统 <span>场景模板知识库</span> · 深度分析</h1>
+    <p>涵盖 11 个业务域 · 23 个场景模板 · 6 个规则文档 · 4 个 OpenAPI 模板</p>
+    <div class="meta-row">
+      <span class="chip">📅 生成日期 <b>2026-04-08</b></span>
+      <span class="chip">📁 文件总数 <b>33 files</b></span>
+      <span class="chip">📏 总体积 <b>~455 KB</b></span>
+      <span class="chip">🏗️ 版本 <b>v2.0</b></span>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== NAV ==================== -->
+<nav class="nav-bar">
+  <div class="inner">
+    <a href="#overview">总览</a>
+    <a href="#architecture">架构模式</a>
+    <a href="#auth-matrix">认证矩阵</a>
+    <a href="#recommend">推荐引擎</a>
+    <a href="#triggers">触发场景</a>
+    <a href="#templates">模板详情</a>
+    <a href="#coverage">覆盖度</a>
+    <a href="#lifecycle">生命周期</a>
+  </div>
+</nav>
+
+<!-- ==================== 1. OVERVIEW ==================== -->
+<section id="overview">
+<div class="container">
+  <h2><span class="icon">📊</span> 模板分类总览</h2>
+  <p class="subtitle">知识库包含 11 个业务域目录，其中 8 个域有实际模板内容，3 个域为待建设空白区域</p>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num">11</div><div class="label">业务域目录</div></div>
+    <div class="stat-card"><div class="num">23</div><div class="label">场景模板 (.md)</div></div>
+    <div class="stat-card"><div class="num">6</div><div class="label">规则文档</div></div>
+    <div class="stat-card"><div class="num">4</div><div class="label">OpenAPI 模板</div></div>
+    <div class="stat-card"><div class="num">~70</div><div class="label">测试类定义</div></div>
+    <div class="stat-card"><div class="num">5</div><div class="label">认证类型</div></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>业务域</th><th>目录</th><th>模板</th><th>规则</th><th>OpenAPI</th><th>文件总数</th><th>状态</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>🏢 企业信息</td><td><code>企业信息/</code></td><td>1</td><td>1</td><td>1</td><td>3</td>
+          <td><span class="badge badge-green">完备</span></td>
+        </tr>
+        <tr>
+          <td>👤 用户</td><td><code>用户/</code></td><td>4</td><td>0</td><td>0</td><td>4</td>
+          <td><span class="badge badge-green">完备</span></td>
+        </tr>
+        <tr>
+          <td>👥 用户组</td><td><code>用户组/</code></td><td>1</td><td>0</td><td>0</td><td>1</td>
+          <td><span class="badge badge-green">完备</span></td>
+        </tr>
+        <tr>
+          <td>🔐 登录</td><td><code>登录/</code></td><td>5</td><td>2</td><td>0</td><td>7</td>
+          <td><span class="badge badge-green">完备</span></td>
+        </tr>
+        <tr>
+          <td>📱 自建应用</td><td><code>自建应用/</code></td><td>1</td><td>0</td><td>0</td><td>1</td>
+          <td><span class="badge badge-green">完备</span></td>
+        </tr>
+        <tr>
+          <td>🧑 个人账户</td><td><code>个人账户/</code></td><td>3</td><td>0</td><td>0</td><td>3</td>
+          <td><span class="badge badge-green">完备</span></td>
+        </tr>
+        <tr>
+          <td>🎭 角色</td><td><code>角色/</code></td><td>1</td><td>0</td><td>0</td><td>1</td>
+          <td><span class="badge badge-green">完备</span></td>
+        </tr>
+        <tr>
+          <td>🏛️ 部门</td><td><code>部门/</code></td><td>1</td><td>1</td><td>2</td><td>3</td>
+          <td><span class="badge badge-green">完备</span></td>
+        </tr>
+        <tr>
+          <td>📋 租户注册</td><td><code>租户注册/</code></td><td>0</td><td>0</td><td>0</td><td>0</td>
+          <td><span class="badge badge-orange">待建设</span></td>
+        </tr>
+        <tr>
+          <td>🔗 数据源和认证源</td><td><code>数据源和认证源/</code></td><td>0</td><td>0</td><td>0</td><td>0</td>
+          <td><span class="badge badge-orange">待建设</span></td>
+        </tr>
+        <tr>
+          <td>🔑 账号许可</td><td><code>账号许可/</code></td><td>0</td><td>0</td><td>0</td><td>0</td>
+          <td><span class="badge badge-orange">待建设</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="info-box">
+    <b>📌 文件类型分布：</b>场景模板 (17 个) 定义测试类与测试方法；规则文档 (3 个) 描述业务规则与鉴权逻辑；OpenAPI 模板 (3 个) 定义接口用例。三种空白域（租户注册、数据源和认证源、账号许可）仅含 <code>__init__.py</code> 占位文件。
+  </div>
+</div>
+</section>
+
+<!-- ==================== 2. ARCHITECTURE ==================== -->
+<section id="architecture" style="background:rgba(108,99,255,.02);">
+<div class="container">
+  <h2><span class="icon">🏗️</span> 模板架构模式</h2>
+  <p class="subtitle">所有场景模板遵循统一的三阶段生命周期和越权三层测试模式</p>
+
+  <div class="detail-section">
+    <h3>三阶段生命周期</h3>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="step-num">1</div>
+        <div class="step-title">pre_test（前置准备）</div>
+        <div class="step-desc">创建测试数据、初始化客户端、构造前置依赖（如创建用户/部门/应用）、获取认证令牌</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">2</div>
+        <div class="step-title">run_test（执行测试）</div>
+        <div class="step-desc">调用目标 API、执行断言验证（状态码/业务数据/错误信息）、记录测试结果</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">3</div>
+        <div class="step-title">post_test（后置清理）</div>
+        <div class="step-desc">删除测试数据、释放资源、恢复环境状态，确保测试间互不干扰</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h3>越权三层测试模式</h3>
+    <p style="color:var(--text-dim);font-size:.88rem;margin-bottom:16px;">绝大多数模板包含三种安全测试层级，确保接口在不同身份上下文下的安全性</p>
+    <div class="auth-grid">
+      <div class="auth-card" style="border-left:3px solid var(--green);">
+        <div class="auth-name">🟢 正常场景</div>
+        <div class="auth-detail">使用正确的认证凭据和合法权限执行操作，验证业务逻辑正确性</div>
+      </div>
+      <div class="auth-card" style="border-left:3px solid var(--orange);">
+        <div class="auth-name">🟡 租户越权</div>
+        <div class="auth-detail">使用其他租户的认证信息尝试访问目标资源，期望返回 <code>403</code> 或数据隔离</div>
+      </div>
+      <div class="auth-card" style="border-left:3px solid var(--red);">
+        <div class="auth-name">🔴 角色越权</div>
+        <div class="auth-detail">使用同租户但权限不足的角色访问资源，验证 RBAC 权限控制有效性</div>
+      </div>
+    </div>
+    <div class="info-box">
+      <b>特殊变体：</b>个人账户域模板采用 <b>正常 + 无权限 + 跨用户越权</b> 三层模式（无租户概念）；登录域部分模板增加了 <b>第四层无权限场景</b>（如手机号接受邀请模板有 4 个测试类）。
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h3>基类继承体系</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>基类名称</th><th>职责</th><th>典型子类</th></tr></thead>
+        <tbody>
+          <tr><td><code>ApiClientBase</code></td><td>底层 HTTP 客户端，封装请求签名、重试、日志</td><td>所有客户端的祖先类</td></tr>
+          <tr><td><code>AppClient</code></td><td>应用级客户端，支持 CGI / t-token / u-token 认证</td><td>大多数场景模板的默认客户端</td></tr>
+          <tr><td><code>DocClient</code></td><td>文档端客户端，无鉴权或弱鉴权</td><td>个人账户域绑定/换绑场景</td></tr>
+          <tr><td><code>TestCaseBase</code></td><td>测试用例基类，提供 pre/run/post 生命周期</td><td>所有测试类继承此基类</td></tr>
+          <tr><td><code>UploadUsersBase</code></td><td>上传用户专用基类，封装 CSV 生成与上传逻辑</td><td>upload_users 相关测试类</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== 3. AUTH MATRIX ==================== -->
+<section id="auth-matrix">
+<div class="container">
+  <h2><span class="icon">🔒</span> 认证矩阵</h2>
+  <p class="subtitle">知识库涵盖 5 种核心认证类型，每种对应不同的接口安全级别和调用方式</p>
+
+  <div class="auth-grid">
+    <div class="auth-card">
+      <div class="auth-name">🌐 CGI 认证</div>
+      <div class="auth-detail">
+        <b>场景：</b>Web 前端页面调用<br>
+        <b>凭据：</b>Session/Cookie<br>
+        <b>典型域：</b>用户管理、部门管理、角色管理<br>
+        <b>特点：</b>需要先登录获取会话
+      </div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-name">🔑 OpenAPI t-token</div>
+      <div class="auth-detail">
+        <b>场景：</b>服务端 API 只读调用<br>
+        <b>凭据：</b>Tenant Token<br>
+        <b>典型域：</b>企业信息查询、部门列表<br>
+        <b>特点：</b>租户级别权限，读操作为主
+      </div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-name">🗝️ U-OpenAPI u-token</div>
+      <div class="auth-detail">
+        <b>场景：</b>用户级 API 写操作<br>
+        <b>凭据：</b>User Token<br>
+        <b>典型域：</b>企业联系人 CRUD<br>
+        <b>特点：</b>用户级别权限，支持读写
+      </div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-name">🔧 Internal 认证</div>
+      <div class="auth-detail">
+        <b>场景：</b>内部服务间调用<br>
+        <b>凭据：</b>内部签名/密钥<br>
+        <b>典型域：</b>SSO 登录验证<br>
+        <b>特点：</b>最高权限，仅限内部
+      </div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-name">🚫 无认证 (DocClient)</div>
+      <div class="auth-detail">
+        <b>场景：</b>文档端公开接口<br>
+        <b>凭据：</b>无需凭据<br>
+        <b>典型域：</b>个人账户绑定、换绑<br>
+        <b>特点：</b>通过业务逻辑鉴权
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h3>认证类型 × 业务域映射</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>业务域</th><th>CGI</th><th>t-token</th><th>u-token</th><th>Internal</th><th>无认证</th></tr></thead>
+        <tbody>
+          <tr><td>企业信息</td><td>✅</td><td>✅</td><td>✅</td><td>—</td><td>—</td></tr>
+          <tr><td>用户</td><td>✅</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>用户组</td><td>✅</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>登录</td><td>✅</td><td>—</td><td>—</td><td>✅</td><td>✅</td></tr>
+          <tr><td>自建应用</td><td>✅</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>个人账户</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✅</td></tr>
+          <tr><td>角色</td><td>✅</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>部门</td><td>✅</td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== 4. RECOMMEND ENGINE ==================== -->
+<section id="recommend" style="background:rgba(108,99,255,.02);">
+<div class="container">
+  <h2><span class="icon">🧠</span> 推荐引擎原理</h2>
+  <p class="subtitle">5 维度匹配策略，根据输入的 API 接口信息智能推荐最匹配的场景模板</p>
+
+  <div class="detail-section">
+    <h3>五维匹配策略</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>优先级</th><th>维度</th><th>权重</th><th>匹配逻辑</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-red">P0</span></td>
+            <td>API 路径前缀</td><td><b>40%</b></td>
+            <td>URL 路径的前 2-3 级与业务域目录映射</td>
+            <td><code>/cgi-bin/contacts/</code> → 企业信息域</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">P1</span></td>
+            <td>功能关键词</td><td><b>25%</b></td>
+            <td>API 名称/描述中的关键词匹配模板功能标签</td>
+            <td>"创建用户" → user_template</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">P2</span></td>
+            <td>认证类型</td><td><b>15%</b></td>
+            <td>接口认证方式与模板所用认证方式匹配</td>
+            <td>u-token → contacts_of_account_openapi</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-cyan">P3</span></td>
+            <td>客户端类型</td><td><b>12%</b></td>
+            <td>调用端类型与模板使用的客户端基类匹配</td>
+            <td>DocClient → 个人账户域模板</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">P4</span></td>
+            <td>测试场景类型</td><td><b>8%</b></td>
+            <td>正向/越权/边界等场景类型偏好匹配</td>
+            <td>"越权测试" → 含越权层的模板</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h3>推荐工作流程（6 步）</h3>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="step-num">1</div>
+        <div class="step-title">接收输入</div>
+        <div class="step-desc">解析用户提交的 API 路径、方法、描述、认证信息</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">2</div>
+        <div class="step-title">路径匹配</div>
+        <div class="step-desc">将 API 路径前缀映射到 11 个业务域之一</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">3</div>
+        <div class="step-title">关键词提取</div>
+        <div class="step-desc">从 API 名称和描述中提取功能关键词</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">4</div>
+        <div class="step-title">多维评分</div>
+        <div class="step-desc">对候选模板按 5 个维度加权计算匹配分数</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">5</div>
+        <div class="step-title">置信度评估</div>
+        <div class="step-desc">根据总分计算置信度：≥0.8高 / ≥0.5中 / &lt;0.5低</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">6</div>
+        <div class="step-title">输出推荐</div>
+        <div class="step-desc">返回 Top-3 模板及其匹配理由、置信度分数</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== 5. TRIGGERS ==================== -->
+<section id="triggers">
+<div class="container">
+  <h2><span class="icon">⚡</span> 触发场景详解</h2>
+  <p class="subtitle">8 个已覆盖业务域的触发条件、关键词和路径映射</p>
+
+  <div class="trigger-card">
+    <div class="trigger-header">
+      <div class="trigger-title">🏢 企业信息域</div>
+      <span class="badge badge-green">3 个模板</span>
+    </div>
+    <div class="trigger-body">
+      <b>触发条件：</b>API 路径包含 <code>/contacts/</code>、<code>/account/</code> 或描述涉及企业联系人管理<br>
+      <b>模板文件：</b><code>account_contacts_template.md</code> (CGI场景) · <code>contacts_of_account_openapi.md</code> (OpenAPI CRUD) · <code>contacts_of_account_rules.md</code> (规则)<br>
+      <b>核心规则：</b>u-token 用于写操作，t-token 用于读操作；联系人上限 30 人；鉴权需区分 UserOpenapi 和 TenantOpenapi
+      <div class="kw-list">
+        <span class="kw">联系人</span><span class="kw">企业信息</span><span class="kw">account_contacts</span><span class="kw">u-token</span><span class="kw">t-token</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="trigger-card">
+    <div class="trigger-header">
+      <div class="trigger-title">👤 用户域</div>
+      <span class="badge badge-green">4 个模板</span>
+    </div>
+    <div class="trigger-body">
+      <b>触发条件：</b>API 路径包含 <code>/user/</code>、<code>/users/</code> 或涉及用户创建/启用/上传/查询<br>
+      <b>模板文件：</b><code>user_template.md</code> (基础越权) · <code>dept_user_template.md</code> (部门下用户) · <code>enable_user_template.md</code> (启用用户) · <code>upload_users_template.md</code> (批量上传)<br>
+      <b>特色：</b>enable_user 含完整登录流程验证；upload_users 含 UploadUsersBase 基类封装 CSV 生成逻辑
+      <div class="kw-list">
+        <span class="kw">用户</span><span class="kw">创建用户</span><span class="kw">启用</span><span class="kw">上传</span><span class="kw">dept_user</span><span class="kw">enable</span><span class="kw">upload</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="trigger-card">
+    <div class="trigger-header">
+      <div class="trigger-title">👥 用户组域</div>
+      <span class="badge badge-green">1 个模板</span>
+    </div>
+    <div class="trigger-body">
+      <b>触发条件：</b>API 路径包含 <code>/user_group/</code> 或描述涉及用户组管理<br>
+      <b>模板文件：</b><code>user_group_template.md</code> — 标准三层越权模式（正常/租户越权/角色越权）<br>
+      <b>测试类：</b>3 个测试类，覆盖用户组的增删改查及成员管理
+      <div class="kw-list">
+        <span class="kw">用户组</span><span class="kw">user_group</span><span class="kw">分组</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="trigger-card">
+    <div class="trigger-header">
+      <div class="trigger-title">🔐 登录域</div>
+      <span class="badge badge-green">7 个模板</span>
+    </div>
+    <div class="trigger-body">
+      <b>触发条件：</b>API 路径包含 <code>/login/</code>、<code>/sso/</code>、<code>/password/</code>、<code>/invitation/</code> 或涉及认证流程<br>
+      <b>模板文件：</b><br>
+      &nbsp;&nbsp;• <code>accept_handshake_by_phone.md</code> — 手机号接受邀请（4 个测试类，含无权限层）<br>
+      &nbsp;&nbsp;• <code>login_by_mail_invitation_template.md</code> — 邮箱验证码登录（4 个测试类）<br>
+      &nbsp;&nbsp;• <code>login_by_email_invitation_rules.md</code> — 邮箱邀请登录规则<br>
+      &nbsp;&nbsp;• <code>reset_password_template.md</code> — 邮箱重置密码（3 个测试类）<br>
+      &nbsp;&nbsp;• <code>generate_password_template.md</code> — 随机生成密码（4 个测试类）<br>
+      &nbsp;&nbsp;• <code>sso_login_template.md</code> / <code>sso_login_rules.md</code> — SSO 单点登录及规则
+      <div class="kw-list">
+        <span class="kw">登录</span><span class="kw">邀请</span><span class="kw">密码</span><span class="kw">SSO</span><span class="kw">handshake</span><span class="kw">验证码</span><span class="kw">重置</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="trigger-card">
+    <div class="trigger-header">
+      <div class="trigger-title">📱 自建应用域</div>
+      <span class="badge badge-green">1 个模板</span>
+    </div>
+    <div class="trigger-body">
+      <b>触发条件：</b>API 路径包含 <code>/app/</code>、<code>/self_app/</code> 或描述涉及应用创建/配置<br>
+      <b>模板文件：</b><code>self_app_template.md</code> — 3 个测试类，含权限点配置验证<br>
+      <b>特色：</b>pre_test 阶段需创建应用并配置权限点，post_test 需清理应用资源
+      <div class="kw-list">
+        <span class="kw">应用</span><span class="kw">self_app</span><span class="kw">权限点</span><span class="kw">app_config</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="trigger-card">
+    <div class="trigger-header">
+      <div class="trigger-title">🧑 个人账户域</div>
+      <span class="badge badge-green">3 个模板</span>
+    </div>
+    <div class="trigger-body">
+      <b>触发条件：</b>API 使用 DocClient 或路径包含 <code>/doc/</code>、<code>/bind/</code>、<code>/rebind/</code>、<code>/c_account/</code><br>
+      <b>模板文件：</b><br>
+      &nbsp;&nbsp;• <code>bind_account_for_doc_template.md</code> — 文档绑定账号（3 个测试类：正常/无权限/跨用户越权）<br>
+      &nbsp;&nbsp;• <code>c_account_template.md</code> — C 端账号场景（3 个测试类）<br>
+      &nbsp;&nbsp;• <code>rebind_phone_for_doc_template.md</code> — 手机号换绑（3 个测试类）<br>
+      <b>特色：</b>使用 DocClient 无认证客户端；越权模式为"正常 + 无权限 + 跨用户"而非传统租户越权
+      <div class="kw-list">
+        <span class="kw">个人账户</span><span class="kw">DocClient</span><span class="kw">绑定</span><span class="kw">换绑</span><span class="kw">C端</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="trigger-card">
+    <div class="trigger-header">
+      <div class="trigger-title">🎭 角色域</div>
+      <span class="badge badge-green">1 个模板</span>
+    </div>
+    <div class="trigger-body">
+      <b>触发条件：</b>API 路径包含 <code>/role/</code> 或描述涉及角色增删改查<br>
+      <b>模板文件：</b><code>role_template.md</code> — 2 个测试类（租户越权/角色越权），无独立正常场景类<br>
+      <b>特色：</b>角色本身是权限控制的核心实体，测试侧重于越权检测
+      <div class="kw-list">
+        <span class="kw">角色</span><span class="kw">role</span><span class="kw">RBAC</span><span class="kw">权限</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="trigger-card">
+    <div class="trigger-header">
+      <div class="trigger-title">🏛️ 部门域</div>
+      <span class="badge badge-green">3 个模板</span>
+    </div>
+    <div class="trigger-body">
+      <b>触发条件：</b>API 路径包含 <code>/department/</code>、<code>/departments/</code> 或描述涉及组织架构管理<br>
+      <b>模板文件：</b><br>
+      &nbsp;&nbsp;• <code>create_department_openapi_v3.md</code> — OpenAPI v3 部门用例（10 个用例）<br>
+      &nbsp;&nbsp;• <code>department_openapi_v3_rules.md</code> — 部门 OpenAPI v3 规则文档<br>
+      &nbsp;&nbsp;• <code>import_departments_template.md</code> — 部门上传场景（3 个测试类）
+      <div class="kw-list">
+        <span class="kw">部门</span><span class="kw">department</span><span class="kw">组织架构</span><span class="kw">上传</span><span class="kw">import</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== 6. TEMPLATES ==================== -->
+<section id="templates" style="background:rgba(108,99,255,.02);">
+<div class="container">
+  <h2><span class="icon">📋</span> 全部模板详情</h2>
+  <p class="subtitle">23 个场景模板的分类视图，包含文件名、类型、测试类数量和核心特征</p>
+
+  <div class="card-grid">
+    <!-- 企业信息域 -->
+    <div class="tpl-card">
+      <div class="tpl-domain">🏢 企业信息</div>
+      <div class="tpl-title">account_contacts_template.md</div>
+      <div class="tpl-desc">企业联系人 CGI 场景用例模板，含 3 个测试类（正常/空Auth越权/租户越权），覆盖联系人的增删改查及上限验证</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">16.45 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🏢 企业信息</div>
+      <div class="tpl-title">contacts_of_account_openapi.md</div>
+      <div class="tpl-desc">企业联系人 OpenAPI 用例模板，含 11 个用例类，覆盖 CRUD 全流程及 u-token/t-token 双认证体系</div>
+      <div class="tpl-meta">
+        <span class="badge badge-orange">OpenAPI 模板</span>
+        <span class="badge badge-green">11 用例</span>
+        <span class="badge badge-cyan">30.46 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🏢 企业信息</div>
+      <div class="tpl-title">contacts_of_account_rules.md</div>
+      <div class="tpl-desc">企业联系人规则文档，定义鉴权规则（u-token写/t-token读）、数量限制（30人上限）、字段验证规则</div>
+      <div class="tpl-meta">
+        <span class="badge badge-red">规则文档</span>
+        <span class="badge badge-cyan">12.50 KB</span>
+      </div>
+    </div>
+
+    <!-- 用户域 -->
+    <div class="tpl-card">
+      <div class="tpl-domain">👤 用户</div>
+      <div class="tpl-title">user_template.md</div>
+      <div class="tpl-desc">用户场景越权用例模板，标准三层模式（正常/租户越权/角色越权），覆盖用户 CRUD 基础操作</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">11.02 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">👤 用户</div>
+      <div class="tpl-title">dept_user_template.md</div>
+      <div class="tpl-desc">部门下用户场景模板，2 个测试类（租户越权/角色越权），测试部门维度的用户管理接口安全性</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">2 测试类</span>
+        <span class="badge badge-cyan">10.39 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">👤 用户</div>
+      <div class="tpl-title">enable_user_template.md</div>
+      <div class="tpl-desc">启用用户场景模板，3 个测试类，含完整登录流程验证（创建用户→设置密码→登录→启用→验证登录状态）</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">28.83 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">👤 用户</div>
+      <div class="tpl-title">upload_users_template.md</div>
+      <div class="tpl-desc">上传用户场景模板，含 UploadUsersBase 基类封装 CSV 生成逻辑，3 个测试类覆盖批量导入流程</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">20.47 KB</span>
+      </div>
+    </div>
+
+    <!-- 用户组域 -->
+    <div class="tpl-card">
+      <div class="tpl-domain">👥 用户组</div>
+      <div class="tpl-title">user_group_template.md</div>
+      <div class="tpl-desc">用户组场景用例模板，标准三层越权模式，覆盖用户组的创建/删除/成员管理及权限控制</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">15.23 KB</span>
+      </div>
+    </div>
+
+    <!-- 登录域 -->
+    <div class="tpl-card">
+      <div class="tpl-domain">🔐 登录</div>
+      <div class="tpl-title">accept_handshake_by_phone.md</div>
+      <div class="tpl-desc">手机号接受邀请场景，4 个测试类（正常/无权限/租户越权/角色越权），含邀请链接生成与验证流程</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">4 测试类</span>
+        <span class="badge badge-cyan">40.30 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🔐 登录</div>
+      <div class="tpl-title">login_by_mail_invitation_template.md</div>
+      <div class="tpl-desc">邮箱验证码登录模板，4 个测试类，覆盖邮箱邀请→验证码→登录完整流程及各层越权检测</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">4 测试类</span>
+        <span class="badge badge-cyan">37.99 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🔐 登录</div>
+      <div class="tpl-title">login_by_email_invitation_rules.md</div>
+      <div class="tpl-desc">邮箱邀请登录规则文档，定义邀请链接有效期、验证码规则、重试限制、状态流转等业务规则</div>
+      <div class="tpl-meta">
+        <span class="badge badge-red">规则文档</span>
+        <span class="badge badge-cyan">10.96 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🔐 登录</div>
+      <div class="tpl-title">reset_password_template.md</div>
+      <div class="tpl-desc">邮箱重置密码模板，3 个测试类，覆盖密码重置请求→验证码→新密码设置→登录验证完整流程</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">30.22 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🔐 登录</div>
+      <div class="tpl-title">generate_password_template.md</div>
+      <div class="tpl-desc">随机生成密码模板，4 个测试类，测试密码生成接口在不同权限级别下的行为（含强度规则验证）</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">4 测试类</span>
+        <span class="badge badge-cyan">19.58 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🔐 登录</div>
+      <div class="tpl-title">sso_login_template.md</div>
+      <div class="tpl-desc">SSO 单点登录模板，测试 SAML/OIDC 协议的登录回调、令牌交换及会话管理</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-cyan">10.50 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🔐 登录</div>
+      <div class="tpl-title">sso_login_rules.md</div>
+      <div class="tpl-desc">SSO 登录规则文档，定义 SSO 协议配置规则、回调验证规则、Session 管理策略</div>
+      <div class="tpl-meta">
+        <span class="badge badge-red">规则文档</span>
+        <span class="badge badge-cyan">17.07 KB</span>
+      </div>
+    </div>
+
+    <!-- 自建应用域 -->
+    <div class="tpl-card">
+      <div class="tpl-domain">📱 自建应用</div>
+      <div class="tpl-title">self_app_template.md</div>
+      <div class="tpl-desc">自建应用场景模板，3 个测试类，含权限点配置验证，测试应用的创建/配置/授权/删除全生命周期</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">18.49 KB</span>
+      </div>
+    </div>
+
+    <!-- 个人账户域 -->
+    <div class="tpl-card">
+      <div class="tpl-domain">🧑 个人账户</div>
+      <div class="tpl-title">bind_account_for_doc_template.md</div>
+      <div class="tpl-desc">文档绑定账号模板，3 个测试类（正常/无权限/跨用户越权），使用 DocClient 无认证客户端</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">33.78 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🧑 个人账户</div>
+      <div class="tpl-title">c_account_template.md</div>
+      <div class="tpl-desc">C 端账号场景模板，3 个测试类，测试 C 端用户的注册/绑定/信息管理等面向终端用户的功能</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">22.83 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🧑 个人账户</div>
+      <div class="tpl-title">rebind_phone_for_doc_template.md</div>
+      <div class="tpl-desc">手机号换绑模板，3 个测试类，覆盖验证码发送→旧号验证→新号绑定→登录验证完整换绑流程</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">22.33 KB</span>
+      </div>
+    </div>
+
+    <!-- 角色域 -->
+    <div class="tpl-card">
+      <div class="tpl-domain">🎭 角色</div>
+      <div class="tpl-title">role_template.md</div>
+      <div class="tpl-desc">角色场景用例模板，2 个测试类（租户越权/角色越权），侧重于 RBAC 权限体系的安全性验证</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">2 测试类</span>
+        <span class="badge badge-cyan">13.90 KB</span>
+      </div>
+    </div>
+
+    <!-- 部门域 -->
+    <div class="tpl-card">
+      <div class="tpl-domain">🏛️ 部门</div>
+      <div class="tpl-title">create_department_openapi_v3.md</div>
+      <div class="tpl-desc">部门 OpenAPI v3 用例模板，10 个用例，覆盖部门的创建/查询/更新/删除及层级关系管理</div>
+      <div class="tpl-meta">
+        <span class="badge badge-orange">OpenAPI 模板</span>
+        <span class="badge badge-green">10 用例</span>
+        <span class="badge badge-cyan">17.24 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🏛️ 部门</div>
+      <div class="tpl-title">department_openapi_v3_rules.md</div>
+      <div class="tpl-desc">部门 OpenAPI v3 规则文档，定义部门层级限制、名称规则、排序规则、移动规则等业务约束</div>
+      <div class="tpl-meta">
+        <span class="badge badge-red">规则文档</span>
+        <span class="badge badge-cyan">11.22 KB</span>
+      </div>
+    </div>
+    <div class="tpl-card">
+      <div class="tpl-domain">🏛️ 部门</div>
+      <div class="tpl-title">import_departments_template.md</div>
+      <div class="tpl-desc">部门上传场景模板，3 个测试类，覆盖 CSV 批量导入部门的文件生成/上传/验证/清理全流程</div>
+      <div class="tpl-meta">
+        <span class="badge badge-purple">场景模板</span>
+        <span class="badge badge-green">3 测试类</span>
+        <span class="badge badge-cyan">23.87 KB</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== 7. LIFECYCLE ==================== -->
+<section id="lifecycle">
+<div class="container">
+  <h2><span class="icon">🔄</span> 测试生命周期深度分析</h2>
+  <p class="subtitle">各域模板在 pre_test / run_test / post_test 三个阶段的典型操作模式</p>
+
+  <div class="detail-section">
+    <h3>pre_test 阶段常见操作</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作类型</th><th>涉及域</th><th>具体操作</th></tr></thead>
+        <tbody>
+          <tr><td>创建测试实体</td><td>用户/部门/用户组/角色/应用</td><td>通过 API 创建用于测试的实体（用户/部门/组/角色/应用），记录 ID 供后续使用</td></tr>
+          <tr><td>获取认证令牌</td><td>全部域</td><td>根据认证类型获取 Session/t-token/u-token，构造请求客户端</td></tr>
+          <tr><td>配置权限</td><td>自建应用/角色</td><td>为测试角色分配或撤销权限点，构造特定权限上下文</td></tr>
+          <tr><td>构造越权上下文</td><td>全部域</td><td>创建其他租户的客户端或低权限角色的客户端，用于越权测试</td></tr>
+          <tr><td>生成测试文件</td><td>用户上传/部门上传</td><td>动态生成 CSV 文件，包含批量导入所需的数据</td></tr>
+          <tr><td>执行前置流程</td><td>登录/启用用户</td><td>完成注册→设置密码→发送邀请等前置业务流程</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h3>run_test 阶段断言模式</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>断言类型</th><th>使用场景</th><th>典型断言</th></tr></thead>
+        <tbody>
+          <tr><td>状态码断言</td><td>全部模板</td><td><code>assert response.status_code == 200</code> 或 <code>== 403</code></td></tr>
+          <tr><td>业务码断言</td><td>大多数模板</td><td><code>assert response.json()["code"] == 0</code></td></tr>
+          <tr><td>数据验证</td><td>CRUD 模板</td><td>验证返回数据的字段值、列表长度、排序等</td></tr>
+          <tr><td>越权断言</td><td>越权测试类</td><td>验证越权请求返回错误码/空数据/拒绝访问</td></tr>
+          <tr><td>流程断言</td><td>登录/启用模板</td><td>验证完整业务流程后的最终状态（如登录成功后可访问受保护资源）</td></tr>
+          <tr><td>边界断言</td><td>企业信息/用户</td><td>验证超过数量限制时返回正确错误（如联系人超过 30 人上限）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h3>post_test 阶段清理策略</h3>
+    <div class="info-box">
+      <b>核心原则：</b>每个测试类的 <code>post_test</code> 必须清理 <code>pre_test</code> 创建的所有资源，确保测试间完全隔离。清理失败不应影响测试结果判断，但需记录警告日志。
+    </div>
+    <ul style="padding-left:20px;color:var(--text-dim);font-size:.88rem;line-height:1.8;">
+      <li><b>实体删除：</b>按创建的逆序删除（先删子资源再删父资源），如先删除部门下的用户再删除部门</li>
+      <li><b>会话清理：</b>注销测试登录的会话，释放 token</li>
+      <li><b>文件清理：</b>删除上传的临时 CSV 文件及其导入结果</li>
+      <li><b>配置恢复：</b>将修改的权限配置恢复到原始状态</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ==================== 8. COVERAGE ==================== -->
+<section id="coverage" style="background:rgba(108,99,255,.02);">
+<div class="container">
+  <h2><span class="icon">📈</span> 覆盖度分析</h2>
+  <p class="subtitle">知识库的业务域覆盖率及待建设领域评估</p>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="num" style="color:var(--green);">73%</div>
+      <div class="label">业务域覆盖率 (8/11)</div>
+      <div class="coverage-bar"><div class="fill" style="width:73%;"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="num" style="color:var(--accent-light);">~70</div>
+      <div class="label">测试类总数</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" style="color:var(--cyan);">5/5</div>
+      <div class="label">认证类型覆盖</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" style="color:var(--orange);">3</div>
+      <div class="label">待建设空白域</div>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h3>已覆盖域质量评估</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>业务域</th><th>模板数</th><th>测试类数</th><th>越权覆盖</th><th>规则文档</th><th>OpenAPI</th><th>综合评分</th></tr></thead>
+        <tbody>
+          <tr><td>🔐 登录</td><td>7</td><td>~18</td><td>✅ 四层</td><td>✅ 2个</td><td>—</td><td><span class="badge badge-green">⭐⭐⭐⭐⭐</span></td></tr>
+          <tr><td>👤 用户</td><td>4</td><td>~11</td><td>✅ 三层</td><td>—</td><td>—</td><td><span class="badge badge-green">⭐⭐⭐⭐</span></td></tr>
+          <tr><td>🧑 个人账户</td><td>3</td><td>9</td><td>✅ 三层(变体)</td><td>—</td><td>—</td><td><span class="badge badge-green">⭐⭐⭐⭐</span></td></tr>
+          <tr><td>🏢 企业信息</td><td>3</td><td>~14</td><td>✅ 三层</td><td>✅ 1个</td><td>✅ 1个</td><td><span class="badge badge-green">⭐⭐⭐⭐⭐</span></td></tr>
+          <tr><td>🏛️ 部门</td><td>3</td><td>~13</td><td>✅ 三层</td><td>✅ 1个</td><td>✅ 2个</td><td><span class="badge badge-green">⭐⭐⭐⭐⭐</span></td></tr>
+          <tr><td>👥 用户组</td><td>1</td><td>3</td><td>✅ 三层</td><td>—</td><td>—</td><td><span class="badge badge-purple">⭐⭐⭐</span></td></tr>
+          <tr><td>📱 自建应用</td><td>1</td><td>3</td><td>✅ 三层</td><td>—</td><td>—</td><td><span class="badge badge-purple">⭐⭐⭐</span></td></tr>
+          <tr><td>🎭 角色</td><td>1</td><td>2</td><td>⚠️ 二层</td><td>—</td><td>—</td><td><span class="badge badge-orange">⭐⭐</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h3>待建设空白域评估</h3>
+    <div class="card-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="tpl-card" style="border-color:var(--orange);">
+        <div class="tpl-title">📋 租户注册</div>
+        <div class="tpl-desc">建议优先级：<b style="color:var(--red);">高</b><br>租户注册是系统入口，涉及安全敏感的注册流程、验证流程和初始化逻辑，建议优先建设</div>
+        <div class="tpl-meta"><span class="badge badge-orange">待建设</span></div>
+      </div>
+      <div class="tpl-card" style="border-color:var(--orange);">
+        <div class="tpl-title">🔗 数据源和认证源</div>
+        <div class="tpl-desc">建议优先级：<b style="color:var(--orange);">中</b><br>数据源/认证源配置涉及外部系统集成和身份联合，是企业级功能的关键组件</div>
+        <div class="tpl-meta"><span class="badge badge-orange">待建设</span></div>
+      </div>
+      <div class="tpl-card" style="border-color:var(--orange);">
+        <div class="tpl-title">🔑 账号许可</div>
+        <div class="tpl-desc">建议优先级：<b style="color:var(--orange);">中</b><br>账号许可涉及 License 管理和计费逻辑，对商业化场景至关重要</div>
+        <div class="tpl-meta"><span class="badge badge-orange">待建设</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h3>改进建议</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>优先级</th><th>建议</th><th>详情</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-red">P0</span></td>
+            <td>补充租户注册域模板</td>
+            <td>建议包含：注册流程模板、邮箱/手机验证模板、租户初始化规则文档</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">P1</span></td>
+            <td>增强角色域覆盖</td>
+            <td>当前仅 2 个测试类且缺少正常场景类，建议补充完整三层越权及角色 CRUD 正常场景</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">P1</span></td>
+            <td>补充数据源和认证源域</td>
+            <td>建议包含：LDAP/AD 数据源配置模板、OIDC/SAML 认证源配置模板、同步规则文档</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">P2</span></td>
+            <td>补充账号许可域</td>
+            <td>建议包含：License 分配模板、许可到期处理模板、用量统计规则文档</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">P2</span></td>
+            <td>为用户域和用户组域补充规则文档</td>
+            <td>当前这两个域有场景模板但缺少配套规则文档，建议补充以完善知识体系</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">P3</span></td>
+            <td>统一模板格式规范</td>
+            <td>部分模板的测试类数量和越权层级不一致，建议制定统一的模板编写规范</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="container">
+    <p>目标系统 场景模板知识库深度分析报告 · Generated 2026-04-08</p>
+    <p style="margin-top:4px;">Powered by WorkBuddy · 基于 23 个模板文件的全量分析</p>
+  </div>
+</footer>
+
+<script>
+// Sticky nav active state
+document.addEventListener('DOMContentLoaded', () => {
+  const links = document.querySelectorAll('.nav-bar a');
+  const sections = [...links].map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(a => a.classList.remove('active'));
+        const active = [...links].find(a => a.getAttribute('href') === '#' + entry.target.id);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-80px 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+});
+</script>
+</body>
+</html>

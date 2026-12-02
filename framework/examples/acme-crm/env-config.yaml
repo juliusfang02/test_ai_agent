@@ -1,0 +1,10 @@
+# 环境 / 解释器 / 依赖 / 框架
+
+env:
+  python: .venv/bin/python3
+  python_version: "3.7"
+  test_framework: behave
+  dependencies: []
+  index_urls: []
+  command_template: "{python} -u {script} --workers {workers}"
+  workers: 8

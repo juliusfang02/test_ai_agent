@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP 工具集分析报告 — 目标系统 AI Agent</title>
+<style>
+:root{--p:#2563eb;--pl:#dbeafe;--s:#059669;--sl:#d1fae5;--a:#d97706;--al:#fef3c7;--d:#dc2626;--v:#7c3aed;--vl:#ede9fe;--pk:#db2777;--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g500:#6b7280;--g700:#374151;--g900:#111827;--r:12px;--sh:0 1px 3px rgba(0,0,0,.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--g50);color:var(--g900);line-height:1.6}
+.hd{background:linear-gradient(135deg,#1e3a5f,#2563eb 50%,#7c3aed);color:#fff;padding:48px 0 40px;position:relative;overflow:hidden}
+.hd::before{content:'';position:absolute;top:-50%;right:-20%;width:600px;height:600px;background:radial-gradient(circle,rgba(255,255,255,.08),transparent 70%);border-radius:50%}
+.hi{max-width:1200px;margin:0 auto;padding:0 32px;position:relative}
+.hd h1{font-size:2.2em;font-weight:700;margin-bottom:8px}
+.hd .st{font-size:1.1em;opacity:.85}
+.hm{display:flex;gap:16px;margin-top:20px;flex-wrap:wrap}
+.hm span{font-size:.9em;opacity:.9;background:rgba(255,255,255,.12);padding:6px 14px;border-radius:20px}
+.mn{max-width:1200px;margin:0 auto;padding:32px}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:32px}
+.sc{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--sh);border-left:4px solid var(--p)}
+.sc:nth-child(2){border-left-color:var(--s)}.sc:nth-child(3){border-left-color:var(--a)}.sc:nth-child(4){border-left-color:var(--v)}
+.sc .sn{font-size:2.2em;font-weight:800;line-height:1;margin-bottom:4px}
+.sc:nth-child(1) .sn{color:var(--p)}.sc:nth-child(2) .sn{color:var(--s)}.sc:nth-child(3) .sn{color:var(--a)}.sc:nth-child(4) .sn{color:var(--v)}
+.sc .sl{color:var(--g500);font-size:.88em}
+.sec{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin-bottom:24px;overflow:hidden}
+.sh{padding:18px 24px;border-bottom:1px solid var(--g200);display:flex;align-items:center;gap:10px}
+.sh .ic{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1em;flex-shrink:0}
+.sh h2{font-size:1.2em;font-weight:700}
+.sb{padding:20px 24px}
+.cp{background:var(--pl);color:var(--p)}.cs{background:var(--sl);color:var(--s)}.ca{background:var(--al);color:var(--a)}.cv{background:var(--vl);color:var(--v)}.ck{background:#fce7f3;color:var(--pk)}.cd{background:#fee2e2;color:var(--d)}.ct{background:#e0f2fe;color:#0369a1}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;border-radius:8px;overflow:hidden;border:1px solid var(--g200)}
+.tbl th{background:var(--g100);padding:10px 14px;text-align:left;font-weight:600;font-size:.88em;color:var(--g700);border-bottom:1px solid var(--g200)}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--g100);font-size:.88em;vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}.tbl tr:hover td{background:var(--g50)}
+.bd{display:inline-flex;padding:3px 10px;border-radius:12px;font-size:.75em;font-weight:600}
+.bg{background:#dcfce7;color:#166534}.bo{background:#fed7aa;color:#9a3412}.bb{background:#dbeafe;color:#1e40af}
+.tg{display:inline-flex;padding:4px 10px;background:var(--g100);border:1px solid var(--g200);border-radius:6px;font-size:.8em;font-family:'SF Mono','Fira Code',monospace;color:var(--g700);margin:3px}
+.tc{background:var(--g200);color:var(--g500);padding:4px 8px;border-radius:6px;font-size:.8em;font-weight:600;margin:3px;display:inline-flex}
+.mc{border:1px solid var(--g200);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.mc:hover{box-shadow:0 4px 6px -1px rgba(0,0,0,.1);border-color:var(--p)}
+.mh{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--g50);border-bottom:1px solid var(--g200)}
+.mi{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2em;font-weight:700;flex-shrink:0}
+.mt{flex:1}.mt h3{font-size:1.05em;font-weight:700;margin-bottom:1px}.mt .au{font-size:.83em;color:var(--g500)}
+.mb{display:flex;gap:6px;flex-wrap:wrap}
+.mbd{padding:14px 18px}
+.mbd p{color:var(--g700);font-size:.92em;margin-bottom:10px;line-height:1.7}
+.tgd{display:flex;flex-wrap:wrap;gap:4px}
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:16px}
+.trc{background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:16px}
+.trc h4{font-size:.95em;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.trc ul{list-style:none;padding:0}.trc li{padding:4px 0;font-size:.86em;color:var(--g700);display:flex;align-items:flex-start;gap:6px}
+.trc li::before{content:'▸';color:var(--p);font-weight:700;flex-shrink:0}
+.al{display:flex;flex-direction:column;gap:2px;margin:20px 0}
+.ay{padding:16px 20px;border-radius:10px;display:flex;align-items:center;gap:14px}
+.ayl{font-weight:700;font-size:.83em;min-width:72px;text-align:center;padding:5px 10px;border-radius:6px;background:rgba(255,255,255,.6)}
+.ayi{display:flex;flex-wrap:wrap;gap:6px}
+.ayit{padding:5px 12px;border-radius:6px;font-size:.83em;font-weight:600;background:rgba(255,255,255,.7)}
+.lt{background:linear-gradient(135deg,#dbeafe,#ede9fe)}.lm{background:linear-gradient(135deg,#d1fae5,#e0f2fe)}.lb{background:linear-gradient(135deg,#fef3c7,#fed7aa)}.lf{background:linear-gradient(135deg,#fce7f3,#fee2e2)}
+.br{display:flex;align-items:center;margin-bottom:8px;gap:10px}
+.bl{min-width:130px;font-size:.85em;font-weight:600;text-align:right;color:var(--g700)}
+.bt{flex:1;height:26px;background:var(--g100);border-radius:6px;overflow:hidden}
+.bf{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:8px;font-size:.75em;font-weight:700;color:#fff}
+.b1{background:linear-gradient(90deg,#2563eb,#3b82f6)}.b2{background:linear-gradient(90deg,#7c3aed,#8b5cf6)}.b3{background:linear-gradient(90deg,#059669,#10b981)}.b4{background:linear-gradient(90deg,#0369a1,#0ea5e9)}.b5{background:linear-gradient(90deg,#4338ca,#6366f1)}.b6{background:linear-gradient(90deg,#d97706,#f59e0b)}.b7{background:linear-gradient(90deg,#dc2626,#ef4444)}.b8{background:linear-gradient(90deg,#db2777,#ec4899)}.b9{background:linear-gradient(90deg,#b45309,#d97706)}
+.sx{background:linear-gradient(135deg,#f0f9ff,#ede9fe);border:1px solid #c7d2fe;border-radius:var(--r);padding:20px;margin:16px 0}
+.sx h3{margin-bottom:10px;color:var(--p)}
+.sxl{list-style:none;padding:0}.sxl li{padding:7px 0;border-bottom:1px solid rgba(199,210,254,.5);display:flex;gap:8px;font-size:.9em}
+.sxl li:last-child{border-bottom:none}
+.sxl .nm{background:var(--p);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72em;font-weight:700;flex-shrink:0;margin-top:2px}
+.ft{text-align:center;padding:28px;color:var(--g500);font-size:.83em}
+@media(max-width:768px){.hd h1{font-size:1.5em}.mn{padding:16px}.sg{grid-template-columns:repeat(2,1fr)}.trg{grid-template-columns:1fr}.bl{min-width:90px;font-size:.78em}}
+</style>
+</head>
+<body>
+
+<div class="hd"><div class="hi">
+<h1>🔧 MCP 工具集分析报告</h1>
+<p class="st">目标系统 AI Agent — MCP (Model Context Protocol) 服务工具全景分析</p>
+<div class="hm"><span>📊 9 个 MCP 服务</span><span>🛠️ 150+ 工具</span><span>📋 6 大分类</span><span>📅 2026-04-08</span></div>
+</div></div>
+
+<div class="mn">
+
+<div class="sg">
+<div class="sc"><div class="sn">9</div><div class="sl">MCP 服务总数</div></div>
+<div class="sc"><div class="sn">150+</div><div class="sl">工具总数</div></div>
+<div class="sc"><div class="sn">6</div><div class="sl">功能分类</div></div>
+<div class="sc"><div class="sn">9/9</div><div class="sl">服务可用率</div></div>
+</div>
+
+<!-- CH1: 概览 -->
+<div class="sec"><div class="sh"><div class="ic cp">📋</div><h2>第一章 · MCP 服务全景概览</h2></div>
+<div class="sb">
+<p style="margin-bottom:16px;color:var(--g700)">当前环境共接入 <strong>9 个 MCP 服务</strong>，涵盖项目管理、代码托管、设计协作、知识管理、文档平台、接口管理、日志监控、测试管理、Wiki 协作等领域，工具总计 <strong>150+</strong> 个。</p>
+
+<div class="mc"><div class="mh"><div class="mi" style="background:#e8f5e9;color:#2e7d32">T</div><div class="mt"><h3>需求管理平台 MCP</h3><span class="au">powerjiang</span></div><div class="mb"><span class="bd bg">✅ 可用</span></div></div>
+<div class="mbd"><p>腾讯 需求管理平台 敏捷项目管理平台，支持需求/缺陷/任务/迭代管理、TQL 查询、50+ 底层工具代理执行。</p>
+<div class="tgd"><span class="tg">tql_syntax_reference</span><span class="tg">lookup_tapd_tool</span><span class="tg">lookup_tool_param_schema</span><span class="tg">proxy_execute_tool</span></div></div></div>
+
+<div class="mc"><div class="mh"><div class="mi" style="background:#e3f2fd;color:#1565c0">⚙️</div><div class="mt"><h3>gongfeng mcp（knot平台）</h3><span class="au">yunliangxue</span></div><div class="mb"><span class="bd bg">✅ 可用</span></div></div>
+<div class="mbd"><p>腾讯工蜂（Knot）代码托管平台，支持项目搜索、MR 管理、提交记录查询、Issue 跟踪等 Git 工作流。</p>
+<div class="tgd"><span class="tg">search_projects</span><span class="tg">update_merge_request</span><span class="tg">search_merge_request</span><span class="tg">get_commit_info</span><span class="tg">get_commits_list</span><span class="tg">search_project_issues</span><span class="tc">+12</span></div></div></div>
+
+<div class="mc"><div class="mh"><div class="mi" style="background:#fce4ec;color:#c62828">🎨</div><div class="mt"><h3>FigmaPartner</h3><span class="au">juerqiu</span></div><div class="mb"><span class="bd bg">✅ 可用</span><span class="bd bo">⚠️ 配置有更新</span></div></div>
+<div class="mbd"><p>Figma 设计工具接口，支持获取设计稿上下文、原始数据、资源文件和截图。</p>
+<div class="tgd"><span class="tg">get_raw_design_context</span><span class="tg">get_design_context</span><span class="tg">get_resources</span><span class="tg">get_screenshot</span></div></div></div>
+
+<div class="mc"><div class="mh"><div class="mi" style="background:#ede7f6;color:#4527a0">KM</div><div class="mt"><h3>KM</h3><span class="au">libli</span></div><div class="mb"><span class="bd bg">✅ 可用</span></div></div>
+<div class="mbd"><p>腾讯 KM 知识管理平台，支持知识查询、问题列表、用户关注等操作。</p>
+<div class="tgd"><span class="tg">list-questions</span><span class="tg">list-knowledges</span><span class="tg">show-knowledge</span><span class="tg">follow-user</span><span class="tg">unfollow-user</span><span class="tg">get-user</span><span class="tc">+10</span></div></div></div>
+
+<div class="mc"><div class="mh"><div class="mi" style="background:#e8f5e9;color:#2e7d32">📄</div><div class="mt"><h3>tencentdocs</h3><span class="au">—</span></div><div class="mb"><span class="bd bg">✅ 可用</span><span class="bd bo">⚠️ 配置有更新</span></div></div>
+<div class="mbd"><p>在线文档 MCP 接口，功能最丰富（52+ 工具），覆盖智能表格、文件管理、Canvas 画布、搜索等。</p>
+<div class="tgd"><span class="tg">smartsheet.delete_records</span><span class="tg">manage.rename_file_title</span><span class="tg">manage.export_progress</span><span class="tg">sheet.operation_sheet</span><span class="tg">smartcanvas.get_top_level_pages</span><span class="tg">manage.search_file</span><span class="tc">+47</span></div></div></div>
+
+<div class="mc"><div class="mh"><div class="mi" style="background:#fff3e0;color:#e65100">🔌</div><div class="mt"><h3>接口云（ifBook）MCP</h3><span class="au">xianyunlan</span></div><div class="mb"><span class="bd bg">✅ 可用</span></div></div>
+<div class="mbd"><p>接口云 MCP 接口，支持自动化测试任务管理、HTTP 接口创建、接口用例管理与执行、RPC/TAF 用例。</p>
+<div class="tgd"><span class="tg">list_automation_tasks</span><span class="tg">get_automation_task_detail</span><span class="tg">run_automation_task</span><span class="tg">list_automation_task_runs</span><span class="tg">get_automation_task_run_detail</span><span class="tg">create_http_interface</span><span class="tc">+9</span></div></div></div>
+
+<div class="mc"><div class="mh"><div class="mi" style="background:#fce4ec;color:#b71c1c">📊</div><div class="mt"><h3>智研日志汇 MCP</h3><span class="au">perrydong</span></div><div class="mb"><span class="bd bg">✅ 可用</span><span class="bd bo">⚠️ 配置有更新</span></div></div>
+<div class="mbd"><p>智研日志汇 MCP 接口，支持日志查询/分类、ES/Clickhouse 字段查询、Grafana 数据源集成。</p>
+<div class="tgd"><span class="tg">SearchLog</span><span class="tg">GetCurrentTimestamp</span><span class="tg">GetProject</span><span class="tg">GetDataflowListByProjectId</span><span class="tg">LogClassify</span><span class="tg">GetEsFields</span><span class="tc">+6</span></div></div></div>
+
+<div class="mc"><div class="mh"><div class="mi" style="background:#e0f7fa;color:#00695c">🧪</div><div class="mt"><h3>TestX</h3><span class="au">kingkongwu</span></div><div class="mb"><span class="bd bg">✅ 可用</span></div></div>
+<div class="mbd"><p>TestX（智研测试堂）MCP 接口，支持测试设计、用例创建与管理、目录管理、需求/缺陷关联。</p>
+<div class="tgd"><span class="tg">batch_create_design_nodes</span><span class="tg">create_case</span><span class="tg">create_design</span><span class="tg">create_folder</span><span class="tg">get_bug</span><span class="tg">get_case</span><span class="tc">+11</span></div></div></div>
+
+<div class="mc"><div class="mh"><div class="mi" style="background:#e8eaf6;color:#283593">📝</div><div class="mt"><h3>Wiki</h3><span class="au">josonyang</span></div><div class="mb"><span class="bd bg">✅ 可用</span><span class="bd bo">⚠️ 配置有更新</span></div></div>
+<div class="mbd"><p>Wiki 内部 Wiki 平台，功能极其丰富（35+ 工具），支持文档 CRUD、空间管理、评论、标签、智能搜索、多维表格。</p>
+<div class="tgd"><span class="tg">getDocumentTags</span><span class="tg">addDocumentTags</span><span class="tg">deleteDocumentTag</span><span class="tg">getSpacePageTree</span><span class="tg">metadata</span><span class="tg">getDocQuoteListBy</span><span class="tc">+30</span></div></div></div>
+
+</div></div>
+
+<!-- CH2: 分类 -->
+<div class="sec"><div class="sh"><div class="ic ca">🏷️</div><h2>第二章 · MCP 工具集分类</h2></div>
+<div class="sb">
+
+<h3 style="margin-bottom:14px">2.1 按功能领域分类</h3>
+<table class="tbl"><thead><tr><th>序号</th><th>分类</th><th>MCP 服务</th><th>工具数</th><th>核心能力</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><span class="bd cp" style="font-size:.83em;padding:4px 10px">📋 项目管理</span></td><td>需求管理平台 MCP</td><td><strong>4</strong></td><td>需求/缺陷/任务/迭代管理、TQL 查询、工具发现与代理执行</td></tr>
+<tr><td>2</td><td><span class="bd cs" style="font-size:.83em;padding:4px 10px">💻 代码托管</span></td><td>gongfeng (knot)</td><td><strong>18+</strong></td><td>项目搜索、MR 管理、提交记录、Issue 跟踪、代码审查</td></tr>
+<tr><td>3</td><td><span class="bd ca" style="font-size:.83em;padding:4px 10px">🎨 设计协作</span></td><td>FigmaPartner</td><td><strong>4</strong></td><td>设计稿数据获取、资源导出、截图抓取</td></tr>
+<tr><td>4</td><td><span class="bd cv" style="font-size:.83em;padding:4px 10px">📚 知识与文档</span></td><td>KM / tencentdocs / Wiki</td><td><strong>100+</strong></td><td>知识库检索、在线文档编辑、智能表格、Wiki 管理</td></tr>
+<tr><td>5</td><td><span class="bd ct" style="font-size:.83em;padding:4px 10px">🧪 测试与接口</span></td><td>TestX / ifBook</td><td><strong>30+</strong></td><td>测试设计/用例管理、接口创建/搜索/执行、自动化任务</td></tr>
+<tr><td>6</td><td><span class="bd cd" style="font-size:.83em;padding:4px 10px">📊 日志监控</span></td><td>智研日志汇</td><td><strong>12+</strong></td><td>日志搜索/分类、ES/Clickhouse 查询、Grafana、ETL 算子</td></tr>
+</tbody></table>
+
+<h3 style="margin:24px 0 14px">2.2 工具数量分布</h3>
+<div class="br"><span class="bl">tencentdocs</span><div class="bt"><div class="bf b1" style="width:90%">52+ 工具</div></div></div>
+<div class="br"><span class="bl">Wiki</span><div class="bt"><div class="bf b2" style="width:62%">35+ 工具</div></div></div>
+<div class="br"><span class="bl">gongfeng (knot)</span><div class="bt"><div class="bf b3" style="width:34%">18+ 工具</div></div></div>
+<div class="br"><span class="bl">TestX</span><div class="bt"><div class="bf b4" style="width:32%">17+ 工具</div></div></div>
+<div class="br"><span class="bl">KM</span><div class="bt"><div class="bf b5" style="width:30%">16+ 工具</div></div></div>
+<div class="br"><span class="bl">接口云 (ifBook)</span><div class="bt"><div class="bf b6" style="width:28%">15+ 工具</div></div></div>
+<div class="br"><span class="bl">智研日志汇</span><div class="bt"><div class="bf b7" style="width:22%">12+ 工具</div></div></div>
+<div class="br"><span class="bl">需求管理平台 MCP</span><div class="bt"><div class="bf b8" style="width:10%">4</div></div></div>
+<div class="br"><span class="bl">FigmaPartner</span><div class="bt"><div class="bf b9" style="width:10%">4</div></div></div>
+
+<h3 style="margin:24px 0 14px">2.3 按 DevOps 阶段分类</h3>
+<div class="al">
+<div class="ay lt"><span class="ayl">📋 规划</span><div class="ayi"><span class="ayit">需求管理平台 MCP — 需求/缺陷/迭代管理</span><span class="ayit">KM — 知识检索与需求分析</span></div></div>
+<div class="ay lm"><span class="ayl">💻 开发</span><div class="ayi"><span class="ayit">gongfeng (knot) — 代码提交/MR/审查</span><span class="ayit">FigmaPartner — 设计稿解析</span></div></div>
+<div class="ay lb"><span class="ayl">🧪 测试</span><div class="ayi"><span class="ayit">TestX — 测试设计/用例管理</span><span class="ayit">接口云 (ifBook) — 接口测试/自动化</span></div></div>
+<div class="ay lf"><span class="ayl">🔧 运维</span><div class="ayi"><span class="ayit">智研日志汇 — 日志搜索/分类/监控</span><span class="ayit">tencentdocs — 文档沉淀</span><span class="ayit">Wiki — Wiki 知识管理</span></div></div>
+</div>
+
+<h3 style="margin:24px 0 14px">2.4 服务状态总览</h3>
+<table class="tbl"><thead><tr><th>服务名称</th><th>可用状态</th><th>配置更新</th><th>维护者</th></tr></thead>
+<tbody>
+<tr><td>需求管理平台 MCP</td><td><span class="bd bg">✅ 可用</span></td><td>—</td><td>powerjiang</td></tr>
+<tr><td>gongfeng mcp（knot平台）</td><td><span class="bd bg">✅ 可用</span></td><td>—</td><td>yunliangxue</td></tr>
+<tr><td>FigmaPartner</td><td><span class="bd bg">✅ 可用</span></td><td><span class="bd bo">⚠️ 配置有更新</span></td><td>juerqiu</td></tr>
+<tr><td>KM</td><td><span class="bd bg">✅ 可用</span></td><td>—</td><td>libli</td></tr>
+<tr><td>tencentdocs</td><td><span class="bd bg">✅ 可用</span></td><td><span class="bd bo">⚠️ 配置有更新</span></td><td>—</td></tr>
+<tr><td>接口云（ifBook）MCP</td><td><span class="bd bg">✅ 可用</span></td><td>—</td><td>xianyunlan</td></tr>
+<tr><td>智研日志汇 MCP</td><td><span class="bd bg">✅ 可用</span></td><td><span class="bd bo">⚠️ 配置有更新</span></td><td>perrydong</td></tr>
+<tr><td>TestX</td><td><span class="bd bg">✅ 可用</span></td><td>—</td><td>kingkongwu</td></tr>
+<tr><td>Wiki</td><td><span class="bd bg">✅ 可用</span></td><td><span class="bd bo">⚠️ 配置有更新</span></td><td>josonyang</td></tr>
+</tbody></table>
+
+</div></div>
+
+<!-- CH3: 触发场景 -->
+<div class="sec"><div class="sh"><div class="ic ct">⚡</div><h2>第三章 · MCP 工具触发场景</h2></div>
+<div class="sb">
+<p style="margin-bottom:14px;color:var(--g700)">每个 MCP 服务的工具在不同工作场景下被触发调用，以下按服务总结触发场景。</p>
+<div class="trg">
+<div class="trc"><h4><span style="color:#2e7d32">●</span> 需求管理平台 MCP</h4><ul>
+<li>查询/创建/更新需求、缺陷、任务时</li><li>统计某迭代的需求或缺陷数量时</li><li>查看工作项变更历史或评论时</li><li>创建或管理测试计划/用例时</li><li>获取字段定义或配置信息时</li><li>执行复杂 TQL 语法查询时</li><li>用户说"帮我查看项目里的 bug"等请求</li></ul></div>
+
+<div class="trc"><h4><span style="color:#1565c0">●</span> gongfeng mcp（knot平台）</h4><ul>
+<li>搜索代码仓库或项目信息时</li><li>创建/查看/更新合并请求（MR）时</li><li>查看提交的详细信息或历史记录时</li><li>检索项目 Issue 列表时</li><li>需要将 需求管理平台 对象与 Git 分支关联时</li><li>代码审查（Code Review）流程中</li></ul></div>
+
+<div class="trc"><h4><span style="color:#c62828">●</span> FigmaPartner</h4><ul>
+<li>需要将 Figma 设计稿转换为代码时</li><li>获取组件的样式、布局信息时</li><li>下载设计稿中的图片/图标资源时</li><li>截取设计稿截图用于对比时</li><li>前端开发参考设计稿规范时</li></ul></div>
+
+<div class="trc"><h4><span style="color:#4527a0">●</span> KM（知识管理）</h4><ul>
+<li>检索内部知识库文章时</li><li>查看技术方案/架构文档时</li><li>搜索特定知识文档详情时</li><li>查看/关注某位同事的分享时</li><li>获取某领域常见问题列表时</li></ul></div>
+
+<div class="trc"><h4><span style="color:#2e7d32">●</span> tencentdocs（在线文档）</h4><ul>
+<li>创建/编辑在线文档、表格时</li><li>操作智能表格增删改查记录时</li><li>管理文件夹结构或搜索文件时</li><li>导出文档或获取导出进度时</li><li>操作 Canvas 画布页面时</li><li>生成报告并保存到在线文档时</li></ul></div>
+
+<div class="trc"><h4><span style="color:#e65100">●</span> 接口云（ifBook）MCP</h4><ul>
+<li>创建 HTTP/RPC/TAF 接口定义时</li><li>搜索已有接口或查看接口详情时</li><li>管理接口用例（创建/更新/删除/执行）时</li><li>运行自动化测试任务并查看结果时</li><li>接口联调阶段快速验证可用性时</li><li>回归测试需要批量执行接口用例时</li></ul></div>
+
+<div class="trc"><h4><span style="color:#b71c1c">●</span> 智研日志汇 MCP</h4><ul>
+<li>排查线上问题需要搜索日志时</li><li>对海量日志做自动分类分析时</li><li>查询 ES/Clickhouse 存储字段元信息时</li><li>获取项目/应用的接入列表时</li><li>配置 Grafana 数据源或查询监控数据时</li><li>ETL 算子解析和正则提取聚合时</li></ul></div>
+
+<div class="trc"><h4><span style="color:#00695c">●</span> TestX（智研测试堂）</h4><ul>
+<li>创建测试设计（故事/功能/场景/用例）时</li><li>批量创建测试设计节点时</li><li>管理测试用例（创建/更新/搜索）时</li><li>创建和管理测试用例目录结构时</li><li>获取需求或缺陷详情进行测试分析时</li><li>从知识库检索业务文档辅助测试设计时</li></ul></div>
+
+<div class="trc"><h4><span style="color:#283593">●</span> Wiki</h4><ul>
+<li>创建/编辑/保存 Wiki 文档时</li><li>管理文档空间和目录树结构时</li><li>搜索文档（关键词/AI 语义搜索）时</li><li>管理文档标签、评论、批注时</li><li>操作多维表格的字段和记录时</li><li>文档复制、移动、重命名时</li><li>获取文档图片和附件下载链接时</li></ul></div>
+</div>
+</div></div>
+
+<!-- CH4: 协作工作流 -->
+<div class="sec"><div class="sh"><div class="ic cs">🔗</div><h2>第四章 · 典型协作工作流</h2></div>
+<div class="sb">
+<table class="tbl"><thead><tr><th style="width:170px">工作流名称</th><th>协作路径</th><th style="width:260px">涉及 MCP 服务</th></tr></thead>
+<tbody>
+<tr><td><strong>需求→用例→自动化</strong></td><td>需求管理平台 创建需求 → TestX 生成测试设计 → 接口云执行接口用例 → Wiki 沉淀测试报告</td><td>需求管理平台 + TestX + ifBook + Wiki</td></tr>
+<tr><td><strong>设计→开发→测试</strong></td><td>Figma 获取设计稿 → gongfeng 提交代码 → TestX 创建用例 → 接口云回归测试</td><td>FigmaPartner + gongfeng + TestX + ifBook</td></tr>
+<tr><td><strong>线上问题排查</strong></td><td>智研日志汇搜索日志 → 需求管理平台 创建缺陷 → gongfeng 提交修复 → 接口云验证</td><td>智研日志汇 + 需求管理平台 + gongfeng + ifBook</td></tr>
+<tr><td><strong>知识管理闭环</strong></td><td>KM 检索方案 → tencentdocs 协作编辑 → Wiki 发布文档 → KM 推广分享</td><td>KM + tencentdocs + Wiki</td></tr>
+<tr><td><strong>项目总结报告</strong></td><td>需求管理平台 统计迭代数据 → 日志汇获取质量指标 → tencentdocs 生成报告 → Wiki 归档</td><td>需求管理平台 + 智研日志汇 + tencentdocs + Wiki</td></tr>
+</tbody></table>
+</div></div>
+
+<!-- CH5: 优势总结 -->
+<div class="sec"><div class="sh"><div class="ic ck">✨</div><h2>第五章 · 优势分析与综合总结</h2></div>
+<div class="sb">
+<div class="sx"><h3>🏆 MCP 工具集核心优势</h3>
+<ul class="sxl">
+<li><span class="nm">1</span><div><strong>全链路 DevOps 覆盖</strong> — 规划→设计→开发→测试→运维→文档，覆盖软件开发全生命周期</div></li>
+<li><span class="nm">2</span><div><strong>统一协议标准</strong> — 9 个服务均遵循 MCP 标准协议，AI Agent 与工具统一对接</div></li>
+<li><span class="nm">3</span><div><strong>工具数量丰富</strong> — 150+ 个工具，核心服务（tencentdocs 52+、Wiki 35+）已具独立使用价值</div></li>
+<li><span class="nm">4</span><div><strong>100% 高可用率</strong> — 全部 9/9 服务状态"可用"，服务稳定可靠</div></li>
+<li><span class="nm">5</span><div><strong>深度腾讯生态集成</strong> — 与 需求管理平台、工蜂、KM、在线文档、Wiki 等 7+ 核心平台深度对接</div></li>
+<li><span class="nm">6</span><div><strong>测试自动化闭环</strong> — TestX + ifBook 形成完整自动化测试闭环，支持 HTTP/RPC/TAF 多协议</div></li>
+<li><span class="nm">7</span><div><strong>智能化能力</strong> — Wiki AI 语义搜索、日志汇自动分类、需求管理平台 语义工具匹配</div></li>
+<li><span class="nm">8</span><div><strong>跨服务协作</strong> — 5+ 条典型协作工作流，服务间可有机组合</div></li>
+<li><span class="nm">9</span><div><strong>持续进化</strong> — 4 个服务标注"配置有更新"，工具集在持续演进优化中</div></li>
+</ul></div>
+
+<h3 style="margin:20px 0 12px">📊 综合评估</h3>
+<table class="tbl"><thead><tr><th>评估维度</th><th style="width:100px">评分</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>功能覆盖度</strong></td><td>⭐⭐⭐⭐⭐</td><td>DevOps 全生命周期覆盖，从规划到运维无遗漏</td></tr>
+<tr><td><strong>工具丰富度</strong></td><td>⭐⭐⭐⭐⭐</td><td>150+ 工具，核心服务工具数量达 35~52 个</td></tr>
+<tr><td><strong>服务稳定性</strong></td><td>⭐⭐⭐⭐⭐</td><td>9/9 服务全部可用，100% 可用率</td></tr>
+<tr><td><strong>生态集成度</strong></td><td>⭐⭐⭐⭐⭐</td><td>深度集成腾讯内部 7+ 核心平台</td></tr>
+<tr><td><strong>协作能力</strong></td><td>⭐⭐⭐⭐☆</td><td>多条协作链路，但缺少 CI/CD 专属工具</td></tr>
+<tr><td><strong>智能化程度</strong></td><td>⭐⭐⭐⭐☆</td><td>具备 AI 搜索、语义匹配、自动分类能力</td></tr>
+</tbody></table>
+
+<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:18px;margin-top:20px">
+<h3 style="color:#166534;margin-bottom:8px">🎯 对 目标系统 AI Agent 的价值</h3>
+<p style="color:#15803d;font-size:.92em;line-height:1.8">这 9 个 MCP 服务构成了 目标系统 AI Agent 的<strong>外部能力底座</strong>：通过 <strong>需求管理平台 + TestX</strong> 实现需求到测试的自动化闭环；通过 <strong>接口云 (ifBook)</strong> 执行接口拨测和回归测试；通过 <strong>智研日志汇</strong> 实时监控和排查问题；通过 <strong>Wiki + tencentdocs + KM</strong> 完成知识沉淀和报告生成。</p>
+</div>
+
+</div></div>
+
+<div class="ft">
+<p>📊 MCP 工具集分析报告 · 目标系统 AI Agent · 生成时间: 2026-04-08</p>
+<p style="margin-top:4px">共分析 9 个 MCP 服务 · 150+ 工具 · 6 大功能分类</p>
+</div>
+
+</div>
+</body>
+</html>
